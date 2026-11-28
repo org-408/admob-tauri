@@ -152,12 +152,9 @@ fn link_ios_frameworks() {
           .status();
         // A framework with one architecture only is not "fat": use it as it is
         if !status.is_ok_and(|s| s.success()) {
-          std::fs::copy(&archive, &thin).expect("copies the framework's archive");
-          let mut mode = std::fs::metadata(&thin)
-            .expect("reads the copy")
-            .permissions();
-          mode.set_readonly(false);
-          std::fs::set_permissions(&thin, mode).expect("makes the copy writable");
+          // Not `fs::copy`: that keeps the original's read-only mode, and the next run could not replace the file
+          let bytes = std::fs::read(&archive).expect("reads the framework's archive");
+          std::fs::write(&thin, bytes).expect("writes the framework's archive");
         }
         println!("cargo:rustc-link-lib=static=admobtauri_{stem}");
         println!("cargo:rerun-if-changed={}", archive.display());
