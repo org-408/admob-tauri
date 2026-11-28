@@ -10,7 +10,6 @@ rust-version = "1.85"
 license = "MIT"
 authors = ["org-408"]
 repository = "https://github.com/org-408/admob-tauri"
-homepage = "https://github.com/org-408/admob-tauri"
 keywords = ["tauri", "tauri-plugin", "admob", "ads", "google-mobile-ads"]
 categories = ["api-bindings"]
 # Planned for crates.io, not published yet (docs/WORKFLOW.md)
