@@ -15,7 +15,7 @@ are not published to yet.
 - [x] Run it on iOS (iPhone 17, iOS 27): banner, interstitial, rewarded, app open, native ads, the ATT dialog (declining gives `denied`,
   allowing gives `authorized`; an upstream Capacitor 8.5.0 app on the same device also gives `authorized` when allowed). Note: `devicectl` screenshots do not
   capture system dialogs, so the dialog is seen on the device itself.
-- [ ] iOS: the UMP consent form (needs the device's hashed test ID).
+- [x] iOS: the UMP consent form with the EEA test geography on the iPhone 17 (`REQUIRED`, then `OBTAINED` after accepting; no test device ID was needed).
 - [ ] Decide what to do about Xcode 26 (today the iOS build needs Xcode 27 or later).
 - [ ] Check the first automatic upstream-tracking PR (see [UPSTREAM.md](UPSTREAM.md)) works end to end.
 
