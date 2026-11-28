@@ -124,7 +124,14 @@ public class AdMob {
     /** Called when the page's WebView exists (Tauri: Plugin.load(webView)) */
     public void load() {
         try {
-            io.github.webview_native_ui.engine.NativeUIProjection.install(getWebView());
+            // The page's own origin is the one allowed to reach the Native UI channel (upstream: the bridge's server URL)
+            String appUrl = getWebView().getUrl();
+            if (appUrl == null) throw new IllegalStateException("The page has no URL yet");
+            String origin = android.net.Uri.parse(appUrl).buildUpon().path(null).fragment(null).clearQuery().build().toString();
+            io.github.webview_native_ui.engine.NativeUIProjection.install(
+                getWebView(),
+                java.util.Collections.singleton(origin)
+            );
         } catch (Exception error) {
             android.util.Log.w(getLogTag(), "Native UI channel unavailable; retaining native tracking", error);
         }
@@ -165,33 +172,38 @@ public class AdMob {
         this.setRequestConfiguration(call);
 
         // Same as banner/interstitial: bridge thread is not the UI thread — MobileAds + view setup must run on main.
-        Runnable initOnMain = () -> {
+        runOnMainThread(() -> {
             try {
                 MobileAds.initialize(
                     getContext(),
                     new OnInitializationCompleteListener() {
                         @Override
-                        public void onInitializationComplete(InitializationStatus initializationStatus) {}
+                        public void onInitializationComplete(InitializationStatus initializationStatus) {
+                            // SDK initialization and the banner parent must both be ready. See #39 and #451.
+                            runOnMainThread(() -> {
+                                bannerExecutor.awaitViewGroup((found) -> {
+                                    if (found) {
+                                        call.resolve();
+                                    } else {
+                                        call.reject("AdMob initialized, but the banner parent view never appeared");
+                                    }
+                                });
+                            });
+                        }
                     }
                 );
-                // Resolve only once the banner parent actually exists, so a resolved
-                // initialize() means what callers already read it as. See #451.
-                bannerExecutor.awaitViewGroup((found) -> {
-                    if (found) {
-                        call.resolve();
-                    } else {
-                        call.reject("AdMob initialized, but the banner parent view never appeared");
-                    }
-                });
             } catch (Exception ex) {
                 call.reject(ex.getLocalizedMessage(), ex);
             }
-        };
+        });
+    }
+
+    private void runOnMainThread(Runnable action) {
         Activity activity = getActivity();
         if (activity != null) {
-            activity.runOnUiThread(initOnMain);
+            activity.runOnUiThread(action);
         } else {
-            new Handler(Looper.getMainLooper()).post(initOnMain);
+            new Handler(Looper.getMainLooper()).post(action);
         }
     }
 
@@ -252,6 +264,18 @@ public class AdMob {
     // ---------------------------------------------------------
     // BANNER ADS
     // ---------------------------------------------------------
+
+    public void getAdaptiveBannerSize(final PluginCall call) {
+        bannerExecutor.getAdaptiveBannerSize(call);
+    }
+
+    public void getBannerSize(final PluginCall call) {
+        bannerExecutor.getBannerSize(call);
+    }
+
+    public void prepareBanner(final PluginCall call) {
+        bannerExecutor.prepareBanner(call);
+    }
 
     public void showBanner(final PluginCall call) {
         // Capacitor's SystemBars plugin pads the page for the keyboard; a Tauri app owns keyboard avoidance itself

@@ -4,7 +4,7 @@ Decisions of the port and what differs from the Capacitor plugin.
 
 ## Bridge
 
-- **Commands.** Each method of upstream's plugin (the 29 `@PluginMethod`s, including the Android-only native ad
+- **Commands.** Each method of upstream's plugin (the 32 `@PluginMethod`s, including the Android-only native ad
   snapshot ones) is a Tauri command of the same name in snake_case. Rust (`src/commands.rs`) passes the arguments as
   the page sent them to the Swift / Kotlin method of the same name and returns the result.
 - **Listeners.** Capacitor's `notifyListeners(event, data)` is Tauri's `Plugin.trigger(event, data)`; the page's

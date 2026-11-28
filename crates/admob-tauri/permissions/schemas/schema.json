@@ -319,6 +319,30 @@
           "markdownDescription": "Denies the destroy_native_ad_feed command without any pre-configured scope."
         },
         {
+          "description": "Enables the get_adaptive_banner_size command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-adaptive-banner-size",
+          "markdownDescription": "Enables the get_adaptive_banner_size command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_adaptive_banner_size command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-adaptive-banner-size",
+          "markdownDescription": "Denies the get_adaptive_banner_size command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_banner_size command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-banner-size",
+          "markdownDescription": "Enables the get_banner_size command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_banner_size command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-banner-size",
+          "markdownDescription": "Denies the get_banner_size command without any pre-configured scope."
+        },
+        {
           "description": "Enables the hide_banner command without any pre-configured scope.",
           "type": "string",
           "const": "allow-hide-banner",
@@ -377,6 +401,18 @@
           "type": "string",
           "const": "deny-load-native-ad",
           "markdownDescription": "Denies the load_native_ad command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the prepare_banner command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-prepare-banner",
+          "markdownDescription": "Enables the prepare_banner command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the prepare_banner command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-prepare-banner",
+          "markdownDescription": "Denies the prepare_banner command without any pre-configured scope."
         },
         {
           "description": "Enables the prepare_interstitial command without any pre-configured scope.",
@@ -667,10 +703,10 @@
           "markdownDescription": "Denies the update_native_ad_placements command without any pre-configured scope."
         },
         {
-          "description": "Allows every command of the AdMob plugin\n#### This default permission set includes:\n\n- `allow-initialize`\n- `allow-tracking-authorization-status`\n- `allow-request-consent-info`\n- `allow-show-privacy-options-form`\n- `allow-request-tracking-authorization`\n- `allow-show-consent-form`\n- `allow-reset-consent-info`\n- `allow-set-application-muted`\n- `allow-set-application-volume`\n- `allow-show-banner`\n- `allow-resume-banner`\n- `allow-hide-banner`\n- `allow-remove-banner`\n- `allow-start-native-ad-feed`\n- `allow-destroy-native-ad-feed`\n- `allow-load-native-ad`\n- `allow-update-native-ad-placements`\n- `allow-remove-native-ad`\n- `allow-capture-native-ad-snapshot`\n- `allow-prepare-native-ad-snapshot`\n- `allow-prepare-interstitial`\n- `allow-show-interstitial`\n- `allow-prepare-reward-video-ad`\n- `allow-show-reward-video-ad`\n- `allow-prepare-reward-interstitial-ad`\n- `allow-show-reward-interstitial-ad`\n- `allow-load-app-open`\n- `allow-show-app-open`\n- `allow-is-app-open-loaded`\n- `allow-register-listener`\n- `allow-remove-listener`",
+          "description": "Allows every command of the AdMob plugin\n#### This default permission set includes:\n\n- `allow-initialize`\n- `allow-tracking-authorization-status`\n- `allow-request-consent-info`\n- `allow-show-privacy-options-form`\n- `allow-request-tracking-authorization`\n- `allow-show-consent-form`\n- `allow-reset-consent-info`\n- `allow-set-application-muted`\n- `allow-set-application-volume`\n- `allow-get-adaptive-banner-size`\n- `allow-get-banner-size`\n- `allow-prepare-banner`\n- `allow-show-banner`\n- `allow-resume-banner`\n- `allow-hide-banner`\n- `allow-remove-banner`\n- `allow-start-native-ad-feed`\n- `allow-destroy-native-ad-feed`\n- `allow-load-native-ad`\n- `allow-update-native-ad-placements`\n- `allow-remove-native-ad`\n- `allow-capture-native-ad-snapshot`\n- `allow-prepare-native-ad-snapshot`\n- `allow-prepare-interstitial`\n- `allow-show-interstitial`\n- `allow-prepare-reward-video-ad`\n- `allow-show-reward-video-ad`\n- `allow-prepare-reward-interstitial-ad`\n- `allow-show-reward-interstitial-ad`\n- `allow-load-app-open`\n- `allow-show-app-open`\n- `allow-is-app-open-loaded`\n- `allow-register-listener`\n- `allow-remove-listener`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Allows every command of the AdMob plugin\n#### This default permission set includes:\n\n- `allow-initialize`\n- `allow-tracking-authorization-status`\n- `allow-request-consent-info`\n- `allow-show-privacy-options-form`\n- `allow-request-tracking-authorization`\n- `allow-show-consent-form`\n- `allow-reset-consent-info`\n- `allow-set-application-muted`\n- `allow-set-application-volume`\n- `allow-show-banner`\n- `allow-resume-banner`\n- `allow-hide-banner`\n- `allow-remove-banner`\n- `allow-start-native-ad-feed`\n- `allow-destroy-native-ad-feed`\n- `allow-load-native-ad`\n- `allow-update-native-ad-placements`\n- `allow-remove-native-ad`\n- `allow-capture-native-ad-snapshot`\n- `allow-prepare-native-ad-snapshot`\n- `allow-prepare-interstitial`\n- `allow-show-interstitial`\n- `allow-prepare-reward-video-ad`\n- `allow-show-reward-video-ad`\n- `allow-prepare-reward-interstitial-ad`\n- `allow-show-reward-interstitial-ad`\n- `allow-load-app-open`\n- `allow-show-app-open`\n- `allow-is-app-open-loaded`\n- `allow-register-listener`\n- `allow-remove-listener`"
+          "markdownDescription": "Allows every command of the AdMob plugin\n#### This default permission set includes:\n\n- `allow-initialize`\n- `allow-tracking-authorization-status`\n- `allow-request-consent-info`\n- `allow-show-privacy-options-form`\n- `allow-request-tracking-authorization`\n- `allow-show-consent-form`\n- `allow-reset-consent-info`\n- `allow-set-application-muted`\n- `allow-set-application-volume`\n- `allow-get-adaptive-banner-size`\n- `allow-get-banner-size`\n- `allow-prepare-banner`\n- `allow-show-banner`\n- `allow-resume-banner`\n- `allow-hide-banner`\n- `allow-remove-banner`\n- `allow-start-native-ad-feed`\n- `allow-destroy-native-ad-feed`\n- `allow-load-native-ad`\n- `allow-update-native-ad-placements`\n- `allow-remove-native-ad`\n- `allow-capture-native-ad-snapshot`\n- `allow-prepare-native-ad-snapshot`\n- `allow-prepare-interstitial`\n- `allow-show-interstitial`\n- `allow-prepare-reward-video-ad`\n- `allow-show-reward-video-ad`\n- `allow-prepare-reward-interstitial-ad`\n- `allow-show-reward-interstitial-ad`\n- `allow-load-app-open`\n- `allow-show-app-open`\n- `allow-is-app-open-loaded`\n- `allow-register-listener`\n- `allow-remove-listener`"
         }
       ]
     }

@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-prepare-banner"
+description = "Enables the prepare_banner command without any pre-configured scope."
+commands.allow = ["prepare_banner"]
+
+[[permission]]
+identifier = "deny-prepare-banner"
+description = "Denies the prepare_banner command without any pre-configured scope."
+commands.deny = ["prepare_banner"]

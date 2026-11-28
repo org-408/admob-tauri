@@ -42,6 +42,15 @@ export class AdMobWeb extends WebPlugin {
     async setApplicationVolume(options) {
         console.log('setApplicationVolume', options);
     }
+    async getAdaptiveBannerSize() {
+        throw this.unavailable('Adaptive banner sizes are only available on iOS and Android');
+    }
+    async getBannerSize() {
+        return { width: 0, height: 0 };
+    }
+    async prepareBanner(options) {
+        console.log('prepareBanner', options);
+    }
     async showBanner(options) {
         console.log('showBanner', options);
     }

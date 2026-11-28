@@ -18,6 +18,6 @@ are not published to yet.
 
 ## Done
 
-- All 29 methods and the events of upstream 8.3.0; `apiParity` guards the surface.
+- All 32 methods and the events of upstream 8.5.0; `apiParity` guards the surface.
 - iOS verified on the Xcode 27 simulator (banner, interstitial, consent info, prepare calls).
 - Daily upstream tracking (`track-upstream.yml`).

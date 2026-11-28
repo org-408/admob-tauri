@@ -1,6 +1,6 @@
 //! Google AdMob for Tauri 2 on iOS and Android.
 //!
-//! A port of [`@capacitor-community/admob`](https://github.com/capacitor-community/admob) 8.3.0: every method of
+//! A port of [`@capacitor-community/admob`](https://github.com/capacitor-community/admob) 8.5.0: every method of
 //! its `AdMobPlugin`, with the same names, arguments, results and events. The work is Google Mobile Ads' and the
 //! User Messaging Platform's, called from the Swift and Kotlin plugins in `ios/` and `android/` as the Capacitor
 //! plugin calls it. Rust only passes each call through. Not an official Tauri plugin.
@@ -115,6 +115,6 @@ mod tests {
     names.sort();
     names.dedup();
     assert_eq!(names.len(), COMMANDS.len());
-    assert_eq!(COMMANDS.len(), 31);
+    assert_eq!(COMMANDS.len(), 34);
   }
 }

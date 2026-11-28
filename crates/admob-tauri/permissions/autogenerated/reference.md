@@ -13,6 +13,9 @@ Allows every command of the AdMob plugin
 - `allow-reset-consent-info`
 - `allow-set-application-muted`
 - `allow-set-application-volume`
+- `allow-get-adaptive-banner-size`
+- `allow-get-banner-size`
+- `allow-prepare-banner`
 - `allow-show-banner`
 - `allow-resume-banner`
 - `allow-hide-banner`
@@ -93,6 +96,58 @@ Enables the destroy_native_ad_feed command without any pre-configured scope.
 <td>
 
 Denies the destroy_native_ad_feed command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`admob-tauri:allow-get-adaptive-banner-size`
+
+</td>
+<td>
+
+Enables the get_adaptive_banner_size command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`admob-tauri:deny-get-adaptive-banner-size`
+
+</td>
+<td>
+
+Denies the get_adaptive_banner_size command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`admob-tauri:allow-get-banner-size`
+
+</td>
+<td>
+
+Enables the get_banner_size command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`admob-tauri:deny-get-banner-size`
+
+</td>
+<td>
+
+Denies the get_banner_size command without any pre-configured scope.
 
 </td>
 </tr>
@@ -223,6 +278,32 @@ Enables the load_native_ad command without any pre-configured scope.
 <td>
 
 Denies the load_native_ad command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`admob-tauri:allow-prepare-banner`
+
+</td>
+<td>
+
+Enables the prepare_banner command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`admob-tauri:deny-prepare-banner`
+
+</td>
+<td>
+
+Denies the prepare_banner command without any pre-configured scope.
 
 </td>
 </tr>

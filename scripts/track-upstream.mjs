@@ -48,6 +48,11 @@ export const PINS = {
     upstream: ['android/build.gradle', /io\.github\.webview-native-ui:engine:\$\{[^}]*\?: '([^']+)'\}/],
     ours: [BUILD_GRADLE, /(io\.github\.webview-native-ui:engine:)([^"]+)(")/],
   },
+  engineIos: {
+    label: 'webview-native-ui engine (iOS)',
+    upstream: ['Package.swift', /webview-native-ui\/engine\.git", from: "([\d.]+)"/],
+    ours: [PACKAGE_SWIFT, /(webview-native-ui\/engine\.git", from: ")([\d.]+)(")/],
+  },
   engineNpm: {
     label: '@webview-native-ui/engine (npm)',
     upstream: ['package.json', /"@webview-native-ui\/engine": "([^"]+)"/],
