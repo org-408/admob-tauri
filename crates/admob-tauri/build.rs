@@ -143,6 +143,8 @@ fn link_ios_frameworks() {
         };
         // Not named like the original: Swift Package Manager leaves a copy of the same name on the search path
         let thin = out.join(format!("libadmobtauri_{stem}.a"));
+        // A copy from an earlier run keeps the framework's read-only mode: remove it first
+        let _ = std::fs::remove_file(&thin);
         let status = std::process::Command::new("lipo")
           .arg(&archive)
           .args(["-thin", arch, "-output"])
@@ -151,6 +153,11 @@ fn link_ios_frameworks() {
         // A framework with one architecture only is not "fat": use it as it is
         if !status.is_ok_and(|s| s.success()) {
           std::fs::copy(&archive, &thin).expect("copies the framework's archive");
+          let mut mode = std::fs::metadata(&thin)
+            .expect("reads the copy")
+            .permissions();
+          mode.set_readonly(false);
+          std::fs::set_permissions(&thin, mode).expect("makes the copy writable");
         }
         println!("cargo:rustc-link-lib=static=admobtauri_{stem}");
         println!("cargo:rerun-if-changed={}", archive.display());

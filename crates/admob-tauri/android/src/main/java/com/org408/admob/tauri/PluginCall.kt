@@ -16,9 +16,22 @@ import org.json.JSONObject
 /** Also in the Rust side (src/error.rs) */
 const val REJECTION_KEY = "__admobTauriRejection"
 
+/**
+ * The object as plain JSON text. A subclass can override `toString()` (upstream's `BannerAdSizeInfo` is a Kotlin data
+ * class, so its `toString()` reads `BannerAdSizeInfo(width=…)`), so the values are copied into a plain JSONObject.
+ */
+fun plainJson(obj: JSONObject): String {
+    val copy = JSONObject()
+    for (key in obj.keys()) {
+        val value = obj.opt(key)
+        copy.put(key, if (value is JSONObject) JSONObject(plainJson(value)) else value)
+    }
+    return copy.toString()
+}
+
 open class PluginCall(val invoke: Invoke?, val data: JSObject, private val respond: (JSONObject?) -> Unit) {
     constructor(invoke: Invoke) : this(invoke, parse(invoke.getRawArgs()), { result ->
-        if (result == null) invoke.resolve() else invoke.resolve(app.tauri.plugin.JSObject(result.toString()))
+        if (result == null) invoke.resolve() else invoke.resolve(app.tauri.plugin.JSObject(plainJson(result)))
     })
 
     companion object {
