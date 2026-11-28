@@ -8,6 +8,9 @@ import {
   BannerAdPosition,
   BannerAdSize,
   InterstitialAdPluginEvents,
+  NativeAdFeed,
+  NativeAdPluginEvents,
+  NativeAdTemplate,
   RewardAdPluginEvents,
 } from 'admob-tauri';
 import type { PluginListenerHandle } from 'admob-tauri';
@@ -128,12 +131,44 @@ async function runChecks() {
   await invoke('save_report', { report: JSON.stringify({ events: seen, results }, null, 2) });
 }
 
+// A real device needs its hashed ID for the consent form's debug geography (the SDK logs it); set it at build time
+const testDeviceIdentifiers = String(import.meta.env.VITE_TEST_DEVICE_IDS ?? '')
+  .split(',')
+  .filter(Boolean);
+
+async function consentFormInEea() {
+  await AdMob.resetConsentInfo();
+  const info = await AdMob.requestConsentInfo({
+    debugGeography: AdmobConsentDebugGeography.EEA,
+    testDeviceIdentifiers,
+  });
+  log(`consent info ${JSON.stringify(info)}`);
+  return AdMob.showConsentForm();
+}
+
+async function nativeAd() {
+  const feed = await NativeAdFeed.create({ feedId: 'tester', isTesting: true, template: NativeAdTemplate.Medium });
+  for (const name of Object.values(NativeAdPluginEvents)) {
+    await (feed as any).addListener(name, (info: unknown) =>
+      log(`native ${name} ${JSON.stringify(info ?? {}).slice(0, 120)}`),
+    );
+  }
+  const slot = document.createElement('capacitor-admob-native');
+  slot.setAttribute('feed-id', 'tester');
+  slot.setAttribute('slot-key', 'ad-1');
+  slot.style.cssText = 'display:block;height:320px;margin:8px 0;background:#eee';
+  $('buttons').after(slot);
+  return 'slot added';
+}
+
 const buttons: [string, () => Promise<unknown>][] = [
   ['Run checks', async () => runChecks()],
   ['Consent form', () => AdMob.showConsentForm()],
   ['Privacy options', () => AdMob.showPrivacyOptionsForm()],
   ['Reset consent', () => AdMob.resetConsentInfo()],
   ['Request ATT', () => AdMob.requestTrackingAuthorization()],
+  ['Consent form (EEA test)', () => consentFormInEea()],
+  ['Native ad', () => nativeAd()],
   ...steps
     .filter(([n]) => /Banner/.test(n) && !/visible/.test(n))
     .map(([n, f]) => [n, f] as [string, () => Promise<unknown>]),
@@ -149,6 +184,26 @@ for (const [label, fn] of buttons) {
   $('buttons').append(button);
 }
 
-listen().then(() => {
-  if (location.hash === '#auto' || import.meta.env.VITE_AUTORUN) void runChecks();
+listen().then(async () => {
+  // VITE_SCENARIO: button labels separated by "|". Each launch runs the next one (a device whose screen cannot be
+  // tapped from here: start the app again to go on), after loading the ads that need it.
+  const scenarios = String(import.meta.env.VITE_SCENARIO ?? '')
+    .split('|')
+    .filter(Boolean);
+  if (scenarios.length > 0) {
+    let index = 0;
+    try {
+      index = Number(localStorage.getItem('scenario') ?? '0');
+      localStorage.setItem('scenario', String((index + 1) % scenarios.length));
+    } catch {
+      /* storage unavailable: always the first */
+    }
+    const scenario = scenarios[index]!;
+    log(`scenario ${index + 1}/${scenarios.length}: ${scenario}`);
+    await pause(3000);
+    for (const [n, f] of steps.filter(([n]) => /^initialize|^prepare|^loadAppOpen/.test(n))) await run(n, f);
+    await pause(8000);
+    const button = buttons.find(([label]) => label === scenario);
+    if (button) await run(button[0], button[1]);
+  } else if (location.hash === '#auto' || import.meta.env.VITE_AUTORUN) void runChecks();
 });

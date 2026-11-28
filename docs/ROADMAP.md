@@ -11,13 +11,14 @@ are not published to yet.
 
 ## Before publishing
 
-- [ ] Run the example app on an Android emulator or device (today: builds and 84 unit tests only).
-- [ ] Check on real devices: the UMP consent form, the iOS ATT prompt, rewarded and app open ads, native ads.
+- [x] Run the example app on Android (Pixel 6a, Android 17): banner, interstitial, rewarded, app open, native ads, the UMP consent form (EEA test).
+- [x] Run it on iOS (iPhone 17, iOS 27): banner, interstitial, rewarded, app open, native ads.
+- [ ] iOS: the UMP consent form (needs the device's hashed test ID) and the ATT prompt (already decided on the test device).
 - [ ] Decide what to do about Xcode 26 (today the iOS build needs Xcode 27 or later).
 - [ ] Check the first automatic upstream-tracking PR (see [UPSTREAM.md](UPSTREAM.md)) works end to end.
 
 ## Done
 
 - All 32 methods and the events of upstream 8.5.0; `apiParity` guards the surface.
-- iOS verified on the Xcode 27 simulator (banner, interstitial, consent info, prepare calls).
+- Verified on real devices with Google's test ads (iPhone 17, Pixel 6a); the example app's checks pass on both.
 - Daily upstream tracking (`track-upstream.yml`).
