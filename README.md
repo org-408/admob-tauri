@@ -9,7 +9,8 @@ Banner, interstitial, rewarded, rewarded interstitial and app open ads, native a
 
 Status: **v0.2.1, not published to crates.io / npm yet.** Use it from git for now (see [Install](#install)).
 
-**Plan:** the intent is to publish `admob-tauri` to crates.io and npm. Banner, interstitial, rewarded, app open and native ads
+**Plan:** the intent is to publish `admob-tauri` to crates.io and npm, **after it has been used in an actual app on real
+devices** (not yet done). So far, with the example app: banner, interstitial, rewarded, app open and native ads
 have been run with Google's test ads on a real iPhone 17 and a Pixel 6a. On both, the consent form has been shown with the EEA
 test geography (`REQUIRED`, then `OBTAINED` after accepting), and on the iPhone the ATT dialog has been seen: declining
 gives `denied`, allowing gives `authorized` (upstream Capacitor 8.5.0 gives `authorized` on the same device too). See [Status and roadmap](docs/ROADMAP.md).
