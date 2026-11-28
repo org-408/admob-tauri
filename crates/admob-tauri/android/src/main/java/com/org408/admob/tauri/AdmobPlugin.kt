@@ -36,7 +36,7 @@ class AdmobPlugin(private val activity: Activity) : Plugin(activity), AdMob.Host
     override fun getWebView(): WebView? = webView
 
     override fun notifyListeners(eventName: String, data: JSObject) {
-        trigger(eventName, app.tauri.plugin.JSObject(data.toString()))
+        trigger(eventName, app.tauri.plugin.JSObject(plainJson(data)))
     }
 
     @Command

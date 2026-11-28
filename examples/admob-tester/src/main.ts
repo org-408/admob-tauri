@@ -64,25 +64,30 @@ const until = async (done: () => boolean, ms = 20000) => {
   if (!done()) throw new Error('timed out');
 };
 
+const bannerOptions = {
+  adId: ids.banner,
+  adSize: BannerAdSize.ADAPTIVE_BANNER,
+  position: BannerAdPosition.BOTTOM_CENTER,
+  margin: 0,
+  isTesting: true,
+};
+
 const steps: Step[] = [
   ['initialize', () => AdMob.initialize({ initializeForTesting: true })],
   ['trackingAuthorizationStatus', () => AdMob.trackingAuthorizationStatus()],
   ['requestConsentInfo', () => AdMob.requestConsentInfo({ debugGeography: AdmobConsentDebugGeography.DISABLED })],
+  ['getAdaptiveBannerSize', () => AdMob.getAdaptiveBannerSize()],
+  ['prepareBanner', () => AdMob.prepareBanner(bannerOptions)],
   [
     'showBanner + SizeChanged',
     async () => {
       bannerHeight = -1;
-      await AdMob.showBanner({
-        adId: ids.banner,
-        adSize: BannerAdSize.ADAPTIVE_BANNER,
-        position: BannerAdPosition.BOTTOM_CENTER,
-        margin: 0,
-        isTesting: true,
-      });
+      await AdMob.showBanner(bannerOptions);
       await until(() => bannerHeight > 0);
       return { height: bannerHeight };
     },
   ],
+  ['getBannerSize', () => AdMob.getBannerSize()],
   ['hideBanner', () => AdMob.hideBanner()],
   ['resumeBanner', () => AdMob.resumeBanner()],
   ['removeBanner', () => AdMob.removeBanner()],
@@ -93,6 +98,8 @@ const steps: Step[] = [
   ['isAppOpenLoaded', () => AdMob.isAppOpenLoaded({ adId: ids.appOpen })],
   ['setApplicationMuted', () => AdMob.setApplicationMuted({ muted: false })],
   ['setApplicationVolume', () => AdMob.setApplicationVolume({ volume: 1.0 })],
+  // Last, so the banner is still on screen when the run ends
+  ['showBanner (left visible)', () => AdMob.showBanner(bannerOptions)],
 ];
 
 const results: { step: string; ok: boolean; detail: string }[] = [];
@@ -127,7 +134,9 @@ const buttons: [string, () => Promise<unknown>][] = [
   ['Privacy options', () => AdMob.showPrivacyOptionsForm()],
   ['Reset consent', () => AdMob.resetConsentInfo()],
   ['Request ATT', () => AdMob.requestTrackingAuthorization()],
-  ...steps.filter(([n]) => /Banner|removeBanner/.test(n)).map(([n, f]) => [n, f] as [string, () => Promise<unknown>]),
+  ...steps
+    .filter(([n]) => /Banner/.test(n) && !/visible/.test(n))
+    .map(([n, f]) => [n, f] as [string, () => Promise<unknown>]),
   ['Show interstitial', () => AdMob.showInterstitial()],
   ['Show reward video', () => AdMob.showRewardVideoAd()],
   ['Show reward interstitial', () => AdMob.showRewardInterstitialAd()],
