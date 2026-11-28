@@ -2,6 +2,7 @@ package com.getcapacitor.community.admob.interstitial
 
 import com.org408.admob.tauri.JSObject
 import com.org408.admob.tauri.PluginCall
+import com.getcapacitor.community.admob.helpers.AdExpiration
 import com.getcapacitor.community.admob.helpers.FullscreenPluginCallback
 import com.getcapacitor.community.admob.models.AdMobPluginError
 import com.getcapacitor.community.admob.models.AdMobRevenueData
@@ -30,6 +31,7 @@ object InterstitialAdCallbackAndListeners {
                 }
 
                 AdInterstitialExecutor.preparedAds[ad.adUnitId] = ad
+                AdInterstitialExecutor.preparedAdExpirations[ad.adUnitId] = AdExpiration(3600)
                 AdInterstitialExecutor.lastPreparedAdId = ad.adUnitId
 
                 val adInfo = JSObject()

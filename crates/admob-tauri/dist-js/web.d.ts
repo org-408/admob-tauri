@@ -1,6 +1,7 @@
 import { WebPlugin } from './web-plugin.js';
 import type { AdMobPlugin, ApplicationMutedOptions, ApplicationVolumeOptions, AdmobConsentInfo, AdmobConsentRequestOptions } from './index.js';
 import type { AppOpenAdOptions } from './app-open/app-open-ad-options.interface.js';
+import type { AdMobBannerSize } from './banner/index.js';
 import type { NativeAdDefinitions } from './native-ads/native-ad-definitions.interface.js';
 import type { NativeAdCommandIdentity, NativeAdFeedSession } from './native-ads/native-ad-options.interface.js';
 import type { NativeAdPlacementBatch } from './native-ads/native-ad-placement.interface.js';
@@ -17,6 +18,9 @@ export declare class AdMobWeb extends WebPlugin implements AdMobPlugin, NativeAd
     resetConsentInfo(): Promise<void>;
     setApplicationMuted(options: ApplicationMutedOptions): Promise<void>;
     setApplicationVolume(options: ApplicationVolumeOptions): Promise<void>;
+    getAdaptiveBannerSize(): Promise<AdMobBannerSize>;
+    getBannerSize(): Promise<AdMobBannerSize>;
+    prepareBanner(options: AdOptions): Promise<void>;
     showBanner(options: AdOptions): Promise<void>;
     hideBanner(): Promise<void>;
     resumeBanner(): Promise<void>;

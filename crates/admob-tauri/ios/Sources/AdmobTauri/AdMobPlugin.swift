@@ -83,6 +83,7 @@ public class AdMobPlugin: Plugin {
     public override func load(webview: WKWebView) {
         self.webView = webview
         self.consentExecutor.plugin = self
+        self.bannerExecutor.plugin = self
     }
 
     /// Full-screen ads that currently have web media suspended.
@@ -329,12 +330,12 @@ public class AdMobPlugin: Plugin {
             MobileAds.shared.requestConfiguration.testDeviceIdentifiers = call.getArray("testingDevices", String.self) ?? []
         }
 
-        if call.getBool("tagForChildDirectedTreatment") == true {
-            MobileAds.shared.requestConfiguration.tagForChildDirectedTreatment = true
+        if let value = call.getBool("tagForChildDirectedTreatment") {
+            MobileAds.shared.requestConfiguration.tagForChildDirectedTreatment = NSNumber(value: value)
         }
 
-        if call.getBool("tagForUnderAgeOfConsent") == true {
-            MobileAds.shared.requestConfiguration.tagForUnderAgeOfConsent = true
+        if let value = call.getBool("tagForUnderAgeOfConsent") {
+            MobileAds.shared.requestConfiguration.tagForUnderAgeOfConsent = NSNumber(value: value)
         }
 
         if call.getString("maxAdContentRating") != nil {
@@ -377,7 +378,6 @@ extension AdMobPlugin {
 
     @objc public func initialize(_ invoke: Invoke) {
         let call = PluginCall(invoke)
-        bannerExecutor.plugin = self
         adInterstitialExecutor.plugin = self
         adRewardExecutor.plugin = self
         adRewardInterstitialExecutor.plugin = self
@@ -385,11 +385,29 @@ extension AdMobPlugin {
         nativeAdExecutor.plugin = self
         setRequestConfiguration(call)
 
-        MobileAds.shared.start(completionHandler: nil)
-        call.resolve([:])
+        MobileAds.shared.start { _ in
+            call.resolve([:])
+        }
     }
 
     // MARK: Banner ads
+
+    @objc public func getAdaptiveBannerSize(_ invoke: Invoke) {
+        let call = PluginCall(invoke)
+        DispatchQueue.main.async { self.bannerExecutor.getAdaptiveBannerSize(call) }
+    }
+
+    @objc public func getBannerSize(_ invoke: Invoke) {
+        let call = PluginCall(invoke)
+        DispatchQueue.main.async { self.bannerExecutor.getBannerSize(call) }
+    }
+
+    @objc public func prepareBanner(_ invoke: Invoke) {
+        let call = PluginCall(invoke)
+        let adUnitID = getAdId(call, "ca-app-pub-3940256099942544/6300978111")
+        let request = GADRequestWithOption(call.getBool("npa") ?? false)
+        DispatchQueue.main.async { self.bannerExecutor.prepareBanner(call, request, adUnitID) }
+    }
 
     @objc public func showBanner(_ invoke: Invoke) {
         let call = PluginCall(invoke)

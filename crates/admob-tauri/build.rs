@@ -11,6 +11,9 @@ const COMMANDS: &[&str] = &[
   "reset_consent_info",
   "set_application_muted",
   "set_application_volume",
+  "get_adaptive_banner_size",
+  "get_banner_size",
+  "prepare_banner",
   "show_banner",
   "resume_banner",
   "hide_banner",
@@ -43,7 +46,7 @@ fn main() {
   link_ios_frameworks();
 }
 
-/// The Google Mobile Ads SDK and the User Messaging Platform are binary frameworks (xcframeworks) that Swift Package
+/// The Google Mobile Ads SDK, the User Messaging Platform and the web view engine's PNG library are binary xcframeworks that Swift Package
 /// Manager downloads next to the plugin's static library; the library only names them. An app links its Rust code
 /// as one static library (`libapp.a`) and Xcode then links that, so the frameworks have to be inside it: each one's
 /// static archive, cut to the target's architecture, is linked into this crate as a static library (Cargo bundles it
@@ -87,7 +90,15 @@ fn link_ios_frameworks() {
   println!("cargo:rustc-link-lib=z");
   println!("cargo:rustc-link-lib=sqlite3");
   println!("cargo:rustc-link-search=native={}", out.display());
-  let mut dirs = vec![artifacts];
+  // The web view engine (native ads' scroll tracking) ships a static library of its own in its checkout
+  let engine = out
+    .join("swift-rs")
+    .join("admob-tauri")
+    .join("checkouts")
+    .join("engine")
+    .join("native")
+    .join("artifacts");
+  let mut dirs = vec![artifacts, engine];
   while let Some(dir) = dirs.pop() {
     let Ok(entries) = std::fs::read_dir(&dir) else {
       continue;
@@ -113,8 +124,25 @@ fn link_ios_frameworks() {
         if !slice_name.starts_with("ios-") || slice_name.contains("simulator") != simulator {
           continue;
         }
-        let archive = slice.path().join(format!("{stem}.framework")).join(stem);
-        let thin = out.join(format!("lib{stem}.a"));
+        // A framework's archive, or a plain static library (`lib<name>.a`) in the slice
+        let framework = slice.path().join(format!("{stem}.framework")).join(stem);
+        let (archive, stem) = if framework.exists() {
+          (framework, stem.to_string())
+        } else {
+          let Some(lib) = std::fs::read_dir(slice.path()).ok().and_then(|files| {
+            files
+              .flatten()
+              .map(|file| file.path())
+              .find(|file| file.extension().is_some_and(|e| e == "a"))
+          }) else {
+            continue;
+          };
+          let name = lib.file_stem().unwrap().to_string_lossy();
+          let name = name.strip_prefix("lib").unwrap_or(&name).to_string();
+          (lib, name)
+        };
+        // Not named like the original: Swift Package Manager leaves a copy of the same name on the search path
+        let thin = out.join(format!("libadmobtauri_{stem}.a"));
         let status = std::process::Command::new("lipo")
           .arg(&archive)
           .args(["-thin", arch, "-output"])
@@ -124,7 +152,7 @@ fn link_ios_frameworks() {
         if !status.is_ok_and(|s| s.success()) {
           std::fs::copy(&archive, &thin).expect("copies the framework's archive");
         }
-        println!("cargo:rustc-link-lib=static={stem}");
+        println!("cargo:rustc-link-lib=static=admobtauri_{stem}");
         println!("cargo:rerun-if-changed={}", archive.display());
       }
     }

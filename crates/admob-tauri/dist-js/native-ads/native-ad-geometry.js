@@ -1,5 +1,5 @@
 import { getUnprojectedVisibility } from '@webview-native-ui/engine';
-const intersectRects = (left, right) => {
+export const intersectRects = (left, right) => {
     const x = Math.max(left.x, right.x);
     const y = Math.max(left.y, right.y);
     const maxX = Math.min(left.x + left.width, right.x + right.width);

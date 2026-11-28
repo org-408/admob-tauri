@@ -55,11 +55,11 @@ describe('admob-tauri has every method of @capacitor-community/admob', () => {
   const methods = upstreamMethods();
   const commands: string[] = methods.map(snake);
 
-  it('reads the methods of @capacitor-community/admob 8.3.0', () => {
-    expect(read(`${upstream}/package.json`)).toContain('"version": "8.3.0"');
+  it('reads the methods of @capacitor-community/admob 8.5.0', () => {
+    expect(read(`${upstream}/package.json`)).toContain('"version": "8.5.0"');
     expect(methods).toContain('showBanner');
     expect(methods).toContain('requestConsentInfo');
-    expect(methods).toHaveLength(29);
+    expect(methods).toHaveLength(32);
   });
 
   it('names a Tauri command for each method in the TypeScript API', async () => {

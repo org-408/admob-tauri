@@ -85,6 +85,21 @@ class AdmobPlugin(private val activity: Activity) : Plugin(activity), AdMob.Host
     }
 
     @Command
+    fun getAdaptiveBannerSize(invoke: Invoke) {
+        admob.getAdaptiveBannerSize(PluginCall(invoke))
+    }
+
+    @Command
+    fun getBannerSize(invoke: Invoke) {
+        admob.getBannerSize(PluginCall(invoke))
+    }
+
+    @Command
+    fun prepareBanner(invoke: Invoke) {
+        admob.prepareBanner(PluginCall(invoke))
+    }
+
+    @Command
     fun showBanner(invoke: Invoke) {
         admob.showBanner(PluginCall(invoke))
     }

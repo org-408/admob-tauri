@@ -42,6 +42,12 @@ export declare class NativeAdFeed {
     attach(slotKey: string, element: HTMLElement): void;
     detach(element: HTMLElement): void;
     reload(slotKey: string): Promise<void>;
+    /**
+     * Destroys the native ad of a slot that is no longer attached to an element
+     * and forgets the slot, instead of keeping the ad loaded until its capacity
+     * is needed. Does nothing for a slot that is attached or not registered.
+     */
+    release(slotKey: string): Promise<void>;
     /** Immediately hides this feed's overlays until {@link resume} is called. */
     pause(): Promise<void>;
     /** Re-evaluates slots and restores eligible overlays after the viewport settles. */
@@ -64,6 +70,8 @@ export declare class NativeAdFeed {
     private runOperation;
     private destroyResources;
     private reuseProjectedPlacement;
+    /** The app's visible area for ads, when it gives a usable one. */
+    private visibleArea;
     private measurePlacement;
     private requestPlacementUpdate;
     private flushPlacementUpdates;
