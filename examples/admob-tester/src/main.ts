@@ -166,7 +166,14 @@ const buttons: [string, () => Promise<unknown>][] = [
   ['Consent form', () => AdMob.showConsentForm()],
   ['Privacy options', () => AdMob.showPrivacyOptionsForm()],
   ['Reset consent', () => AdMob.resetConsentInfo()],
-  ['Request ATT', () => AdMob.requestTrackingAuthorization()],
+  [
+    'Request ATT',
+    async () => {
+      const before = await AdMob.trackingAuthorizationStatus();
+      await AdMob.requestTrackingAuthorization();
+      return { before, after: await AdMob.trackingAuthorizationStatus() };
+    },
+  ],
   ['Consent form (EEA test)', () => consentFormInEea()],
   ['Native ad', () => nativeAd()],
   ...steps

@@ -9,9 +9,11 @@ Banner, interstitial, rewarded, rewarded interstitial and app open ads, native a
 
 Status: **v0.2.1, not published to crates.io / npm yet.** Use it from git for now (see [Install](#install)).
 
-**Plan:** the intent is to publish `admob-tauri` to crates.io and npm. Before that, the Android side still has to be run on
-an emulator or device, and the consent form, ATT prompt, rewarded and native ads checked on real devices. Until then
-the plugin is a pre-release. See [Status and roadmap](docs/ROADMAP.md).
+**Plan:** the intent is to publish `admob-tauri` to crates.io and npm. Banner, interstitial, rewarded, app open and native ads
+have been run with Google's test ads on a real iPhone 17 and a Pixel 6a, and Android's consent form on the Pixel. Not yet
+checked on a real device: iOS's UMP consent form (the code is upstream's, only the call types differ) and the visible ATT
+dialog (the call itself works: the status moves from `notDetermined` to `denied`; iOS showed no dialog on the test iPhone,
+probably because tracking requests are switched off there; not confirmed). Until then the plugin is a pre-release. See [Status and roadmap](docs/ROADMAP.md).
 
 This is an independent community project. It is not affiliated with or endorsed by Google, the Tauri Programme or the
 Capacitor Community. It is not an official Tauri plugin.
