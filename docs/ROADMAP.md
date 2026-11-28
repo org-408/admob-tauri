@@ -7,7 +7,8 @@ Tauri plugin.
 
 The plan is to publish the crate and the npm package, both named `admob-tauri`, and to announce it to the Tauri
 community. Publishing is a deliberate step taken by the maintainer, not by CI: the tags (`v0.1.x`) exist, the registries
-are not published to yet.
+are not published to yet. **It is published only after the plugin has been used in an actual app (not just the example
+app) on real devices, and what that turns up is fixed.**
 
 ## Before publishing
 
@@ -16,6 +17,8 @@ are not published to yet.
   allowing gives `authorized`; an upstream Capacitor 8.5.0 app on the same device also gives `authorized` when allowed). Note: `devicectl` screenshots do not
   capture system dialogs, so the dialog is seen on the device itself.
 - [x] iOS: the UMP consent form with the EEA test geography on the iPhone 17 (`REQUIRED`, then `OBTAINED` after accepting; no test device ID was needed).
+- [ ] Use it in an actual app (the maintainer's own app, not the example app) on real iOS and Android devices, and fix what turns up.
+  **This gates publishing.**
 - [ ] Decide what to do about Xcode 26 (today the iOS build needs Xcode 27 or later).
 - [ ] Check the first automatic upstream-tracking PR (see [UPSTREAM.md](UPSTREAM.md)) works end to end.
 
