@@ -11,9 +11,13 @@ This plugin is a port, so most of its value is staying in step with upstream. Th
 ## The daily workflow
 
 `.github/workflows/track-upstream.yml` runs `node scripts/track-upstream.mjs` every day. It compares our pins with the
-latest `@capacitor-community/admob` release (npm `latest`, the files at the release's git tag). If anything differs it
-opens `chore/upstream-<version>` with the pins moved (`--apply`) and a pull request to `develop`.
+latest `@capacitor-community/admob` release **of the major we port** (the files at the release's git tag). If anything
+differs it opens `chore/upstream-<version>` with the pins moved (`--apply`) and a pull request to `develop`. A newer
+major is only reported (a warning on the run): it is ported by hand.
 
+- Opening the pull request needs the repository (and organization) setting "Allow GitHub Actions to create and approve
+  pull requests", or the `TRACK_UPSTREAM_TOKEN` secret below. Without either, the run fails, and keeps failing while the
+  pushed branch has no pull request.
 - A pull request created with `GITHUB_TOKEN` does not start CI. The workflow therefore starts `ci.yml` on the branch
   with `gh workflow run` (`workflow_dispatch` is allowed for `GITHUB_TOKEN`); the result shows on the branch's
   commit. To get the normal pull-request checks, add a `TRACK_UPSTREAM_TOKEN` repository secret (a fine-grained token

@@ -32,7 +32,7 @@ kotlin {
 
 dependencies {
     implementation(project(":tauri-android"))
-    // The versions @capacitor-community/admob 8.5.0 uses (android/build.gradle)
+    // The versions @capacitor-community/admob 8.5.1 uses (android/build.gradle)
     implementation("com.google.android.gms:play-services-ads:25.4.+")
     implementation("com.google.android.ump:user-messaging-platform:4.0.0")
     implementation("androidx.appcompat:appcompat:1.7.1")

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // @ts-expect-error plain JavaScript helper
-import { PINS, differences, ourPins, ourUpstreamVersion } from '../scripts/track-upstream.mjs';
+import { PINS, differences, ourPins, ourUpstreamVersion, pickReleases } from '../scripts/track-upstream.mjs';
 
 const upstream = join(__dirname, '..', 'node_modules/@capacitor-community/admob');
 
@@ -32,5 +32,11 @@ describe('track-upstream', () => {
     expect(differences(ours, { ...ours, gmaIos: '99.0.0' })).toEqual([
       ['Google Mobile Ads (iOS)', ours.gmaIos, '99.0.0'],
     ]);
+  });
+
+  it('follows our major and reports a newer one', () => {
+    const versions = ['8.4.0', '8.5.0', '8.5.1', '8.5.2-beta.1', '8.10.0', '9.0.0-0', '9.0.0'];
+    expect(pickReleases(versions, '8.5.0')).toEqual({ latest: '8.10.0', newerMajor: '9.0.0' });
+    expect(pickReleases(versions, '9.0.0')).toEqual({ latest: '9.0.0', newerMajor: undefined });
   });
 });

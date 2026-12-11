@@ -435,5 +435,6 @@ public class AdMob {
             nativeAdPlacementChannelRegistered = false;
         }
         nativeAdExecutor.destroyAll();
+        bannerExecutor.destroy();
     }
 }

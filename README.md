@@ -1,13 +1,13 @@
 # admob-tauri
 
 A [Tauri 2](https://tauri.app) plugin for [Google AdMob](https://admob.google.com) on iOS and Android: a port of
-[`@capacitor-community/admob`](https://github.com/capacitor-community/admob) 8.5.0 that keeps its API (same method
+[`@capacitor-community/admob`](https://github.com/capacitor-community/admob) 8.5.1 that keeps its API (same method
 names, arguments, results and events), so an app moving from Capacitor to Tauri Mobile only changes an import.
 
 Banner, interstitial, rewarded, rewarded interstitial and app open ads, native ads, the Google UMP consent flow
 (including the privacy options form) and iOS App Tracking Transparency.
 
-Status: **v0.2.1, not published to crates.io / npm yet.** Use it from git for now (see [Install](#install)).
+Status: **v0.2.2, not published to crates.io / npm yet.** Use it from git for now (see [Install](#install)).
 
 **Plan:** the intent is to publish `admob-tauri` to crates.io and npm, **after it has been used in an actual app on real
 devices** (not yet done). So far, with the example app: banner, interstitial, rewarded, app open and native ads
@@ -40,11 +40,11 @@ Not on crates.io / npm yet. Until then, from git:
 ```toml
 # src-tauri/Cargo.toml
 [dependencies]
-admob-tauri = { git = "https://github.com/org-408/admob-tauri", tag = "v0.2.1" }
+admob-tauri = { git = "https://github.com/org-408/admob-tauri", tag = "v0.2.2" }
 ```
 
 ```sh
-npm install github:org-408/admob-tauri#v0.2.1   # TypeScript API (the package is in crates/admob-tauri)
+npm install github:org-408/admob-tauri#v0.2.2   # TypeScript API (the package is in crates/admob-tauri)
 ```
 
 Register the plugin and allow its commands:
