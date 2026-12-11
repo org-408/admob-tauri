@@ -24,6 +24,6 @@ app) on real devices, and what that turns up is fixed.**
 
 ## Done
 
-- All 32 methods and the events of upstream 8.5.0; `apiParity` guards the surface.
+- All 32 methods and the events of upstream 8.5.1; `apiParity` guards the surface.
 - Verified on real devices with Google's test ads (iPhone 17, Pixel 6a); the example app's checks pass on both.
 - Daily upstream tracking (`track-upstream.yml`).

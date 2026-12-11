@@ -36,14 +36,19 @@ jobs:
           latest=$(echo "$out" | sed -n '1s/.*-> //p')
           if echo "$out" | grep -q '^up to date'; then exit 0; fi
           branch="chore/upstream-$latest"
-          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then echo "$branch exists"; exit 0; fi
-          node scripts/track-upstream.mjs --apply >/dev/null
-          npm install --package-lock-only --ignore-scripts
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$branch"
-          git commit -am "chore(deps): follow @capacitor-community/admob $latest"
-          git push origin "$branch"
+          # A branch without a pull request is unfinished work (the PR could not be opened): open it, or fail
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            count=$(gh pr list --head "$branch" --state all --json number --jq length)
+            if [ "$count" != "0" ]; then echo "$branch has its pull request"; exit 0; fi
+          else
+            node scripts/track-upstream.mjs --apply >/dev/null
+            npm install --package-lock-only --ignore-scripts
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git checkout -b "$branch"
+            git commit -am "chore(deps): follow @capacitor-community/admob $latest"
+            git push origin "$branch"
+          fi
           body="Moves the pins to upstream [$latest](https://github.com/capacitor-community/admob/releases/tag/v$latest):
 
           \`\`\`

@@ -66,9 +66,27 @@ async function get(url) {
   return response;
 }
 
-export async function latestUpstream() {
-  const meta = await (await get('https://registry.npmjs.org/@capacitor-community/admob/latest')).json();
-  return meta.version;
+/** Numeric order of two `x.y.z` releases */
+const compare = (a, b) => {
+  const [x, y] = [a, b].map((v) => v.split('.').map(Number));
+  return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+};
+
+/**
+ * From all published versions: the latest release of the major we port, and the latest release of a newer major if
+ * there is one (a new major is ported by hand, so it must not stop the patches of ours from being followed).
+ */
+export function pickReleases(versions, ours) {
+  const major = (v) => Number(v.split('.')[0]);
+  const releases = versions.filter((v) => /^\d+\.\d+\.\d+$/.test(v)).sort(compare);
+  const latest = releases.filter((v) => major(v) === major(ours)).at(-1) ?? ours;
+  const newest = releases.at(-1);
+  return { latest, newerMajor: newest && major(newest) > major(ours) ? newest : undefined };
+}
+
+export async function upstreamReleases(ours) {
+  const meta = await (await get('https://registry.npmjs.org/@capacitor-community/admob')).json();
+  return pickReleases(Object.keys(meta.versions), ours);
 }
 
 /** The versions upstream pins at `version`'s tag */
@@ -129,13 +147,16 @@ function apply(version, pins) {
 async function main() {
   const args = process.argv.slice(2);
   const given = args.includes('--version') ? args[args.indexOf('--version') + 1] : undefined;
-  const version = given ?? (await latestUpstream());
   const current = ourUpstreamVersion();
+  const releases = given ? { latest: given } : await upstreamReleases(current);
+  const version = releases.latest;
   const pins = await upstreamPins(version);
   const diff = differences(ourPins(), pins);
   console.log(`upstream: ${current} (ours) -> ${version}`);
   for (const [label, ours, theirs] of diff) console.log(`  ${label}: ${ours} -> ${theirs}`);
   if (current === version && diff.length === 0) console.log('up to date');
+  // `::warning::` shows on the workflow run
+  if (releases.newerMajor) console.log(`::warning::upstream ${releases.newerMajor} is a new major: port it by hand`);
   if (args.includes('--apply') && (current !== version || diff.length > 0)) apply(version, pins);
 }
 
