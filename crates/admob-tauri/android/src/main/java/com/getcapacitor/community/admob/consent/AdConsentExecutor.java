@@ -7,11 +7,11 @@ import com.org408.admob.tauri.JSArray;
 import com.org408.admob.tauri.JSObject;
 import com.org408.admob.tauri.PluginCall;
 import com.getcapacitor.community.admob.models.Executor;
-import com.google.android.gms.common.util.BiConsumer;
 import com.google.android.ump.ConsentDebugSettings;
 import com.google.android.ump.ConsentInformation;
 import com.google.android.ump.ConsentRequestParameters;
 import com.google.android.ump.UserMessagingPlatform;
+import java.util.function.BiConsumer;
 
 public class AdConsentExecutor extends Executor {
 
