@@ -98,10 +98,6 @@ Add your AdMob app ID to the app's `AndroidManifest.xml` (`src-tauri/gen/android
 Android uses Google's [GMA Next-Gen SDK](https://developers.google.com/admob/android/next-gen/migration) (as upstream
 9.0.0 does), which changes a few things you may notice:
 
-- **Call `initialize()`, and await it, before anything that loads an ad.** The SDK requires it. Without it, banner,
-  interstitial, rewarded and app open calls reject with `MobileAds.initialize must be called before using the Google Mobile
-  Ads SDK.` A native ad feed fails without any event: the slot stays empty and is not retried, even after a later
-  `initialize()`. (`@capacitor-community/admob` 9.0.0 crashes on most of these calls instead.)
 - `initialize()` rejects when the `APPLICATION_ID` meta-data above is missing.
 - `setApplicationMuted()` and `setApplicationVolume()` resolve but do nothing on Android: the SDK has no app-wide mute or
   volume. They work on iOS.
@@ -127,6 +123,16 @@ await AdMob.showBanner({
   position: BannerAdPosition.BOTTOM_CENTER,
 });
 ```
+
+**Call `initialize()`, and await it, before any other ad call, on both platforms.** Without it:
+
+- Android (the SDK requires it): banner, interstitial, rewarded and app open calls reject with `MobileAds.initialize must
+  be called before using the Google Mobile Ads SDK.` A native ad feed fails without any event: the slot stays empty and
+  is not retried, even after a later `initialize()`. (`@capacitor-community/admob` 9.0.0 crashes on most of these calls
+  instead.)
+- iOS: banners work and the `prepare*` and `loadAppOpen` calls resolve, but interstitial and rewarded events never
+  arrive and the native ad slot stays empty. Showing a rewarded ad rejects; showing an interstitial or app open ad never
+  settles.
 
 The API is the one of `@capacitor-community/admob`: see its
 [documentation](https://github.com/capacitor-community/admob#readme). Always develop with Google's
