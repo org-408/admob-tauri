@@ -1,8 +1,7 @@
 package com.getcapacitor.community.admob.banner
 
 import com.org408.admob.tauri.JSObject
-import com.google.android.gms.ads.AdError
-import com.google.android.gms.ads.AdView
+import com.google.android.libraries.ads.mobile.sdk.banner.AdView
 import java.util.*
 
 data class BannerAdSizeInfo(val width: Int, val height: Int) : JSObject() {
@@ -13,5 +12,5 @@ data class BannerAdSizeInfo(val width: Int, val height: Int) : JSObject() {
         super.put("width", width)
         super.put("height", height)
     }
-    constructor(mAdView: AdView): this(Objects.requireNonNull(mAdView.adSize)!!.width, Objects.requireNonNull(mAdView.adSize)!!.height)
+    constructor(mAdView: AdView): this(mAdView.getBannerAd()?.getAdSize()?.width ?: 0, mAdView.getBannerAd()?.getAdSize()?.height ?: 0)
 }

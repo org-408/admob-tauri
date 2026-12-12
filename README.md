@@ -95,6 +95,15 @@ Add your AdMob app ID to the app's `AndroidManifest.xml` (`src-tauri/gen/android
 
 `minSdk` 24 or later. The plugin adds the `INTERNET` and `ACCESS_NETWORK_STATE` permissions.
 
+Android uses Google's [GMA Next-Gen SDK](https://developers.google.com/admob/android/next-gen/migration) (as upstream
+9.0.0 does), which changes a few things you may notice:
+
+- `initialize()` rejects when the `APPLICATION_ID` meta-data above is missing.
+- `setApplicationMuted()` and `setApplicationVolume()` resolve but do nothing on Android: the SDK has no app-wide mute or
+  volume. They work on iOS.
+- If you use mediation, its adapters must support Next-Gen, and `play-services-ads` has to be excluded from the app's
+  dependencies (see Google's migration guide).
+
 ## Usage
 
 ```ts

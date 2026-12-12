@@ -18,12 +18,9 @@ describe('track-upstream', () => {
   const fixture = (file: string) => readFileSync(join(__dirname, 'fixtures/upstream-9.0.0', file), 'utf8');
 
   it('holds the native SDK versions that release pins', async () => {
-    const theirs = await pinsIn((file: string) => readFileSync(join(upstream, file), 'utf8'));
-    // The port of 9.0.0 is in steps (#15): iOS is on 9.0.0's pins (#18) while the tracked release is still 8.5.1. Android
-    // follows in #19; the tracked release moves to 9.0.0 in #20, and this override goes.
-    const iosOf9 = await pinsIn(fixture);
-    const ahead = { gmaIos: iosOf9.gmaIos, engineIos: iosOf9.engineIos };
-    expect(differences(ourPins(), { ...theirs, ...ahead })).toEqual([]);
+    // The port of 9.0.0 is done in steps (#15). iOS (#18) and Android (#19) are on 9.0.0's pins while the tracked release
+    // (the devDependency) is still 8.5.1; #20 moves it, and this test then reads the installed package again.
+    expect(differences(ourPins(), await pinsIn(fixture))).toEqual([]);
   });
 
   it('reads the pins of upstream 9.0.0', async () => {
@@ -38,10 +35,11 @@ describe('track-upstream', () => {
     });
   });
 
-  it('reports the Android artifact change of 9.0.0 as a difference', async () => {
+  it('reports a changed Android artifact', () => {
     const ours = ourPins();
-    const labels = (differences(ours, await pinsIn(fixture)) as string[][]).map(([label]) => label);
-    expect(labels).toContain('Google Mobile Ads (Android)');
+    expect(differences(ours, { ...ours, gmaAndroid: 'play-services-ads 25.4.+' })).toEqual([
+      ['Google Mobile Ads (Android)', ours.gmaAndroid, 'play-services-ads 25.4.+'],
+    ]);
   });
 
   it('sees a moved pin', () => {

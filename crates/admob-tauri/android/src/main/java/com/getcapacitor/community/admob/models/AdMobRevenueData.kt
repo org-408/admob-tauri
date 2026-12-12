@@ -1,7 +1,7 @@
 package com.getcapacitor.community.admob.models
 
 import com.org408.admob.tauri.JSObject
-import com.google.android.gms.ads.AdValue
+import com.google.android.libraries.ads.mobile.sdk.common.AdValue
 
 class AdMobRevenueData(adValue: AdValue, adUnitId: String, networkName: String, impressionId: String) : JSObject() {
     init {

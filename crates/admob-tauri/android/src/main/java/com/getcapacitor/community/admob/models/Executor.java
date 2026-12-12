@@ -4,7 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import androidx.core.util.Supplier;
 import com.org408.admob.tauri.JSObject;
-import com.google.android.gms.common.util.BiConsumer;
+import java.util.function.BiConsumer;
 
 public abstract class Executor {
 
