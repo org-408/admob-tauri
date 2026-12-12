@@ -16,12 +16,14 @@ app) on real devices, and what that turns up is fixed.**
 - [x] Run it on iOS (iPhone 17, iOS 27): banner, interstitial, rewarded, app open, native ads, the ATT dialog (declining gives `denied`,
   allowing gives `authorized`; an upstream Capacitor 8.5.0 app on the same device also gives `authorized` when allowed). Note: `devicectl` screenshots do not
   capture system dialogs, so the dialog is seen on the device itself.
-- [x] iOS: the UMP consent form with the EEA test geography on the iPhone 17 (`REQUIRED`, then `OBTAINED` after accepting; no test device ID was needed).
+- [x] iOS: the UMP consent form with the EEA test geography on the iPhone 17 (`REQUIRED`, then `OBTAINED`). The device has
+  to be registered with `testDeviceIdentifiers`; without it the status stays `NOT_REQUIRED` and `showConsentForm`
+  rejects with "Consent Form not available".
 - [ ] Use it in an actual app (the maintainer's own app, not the example app) on real iOS and Android devices, and fix what turns up.
   **This gates publishing.**
-- [ ] Run the example app on the real iPhone and Pixel again on 9.0.0 (Android now uses the GMA Next-Gen SDK): banner,
-  interstitial, rewarded, rewarded interstitial, app open, native ads, the UMP consent form. The device results below were
-  taken on 8.5.1. Also build a real Tauri Android app to check the AGP 9 / androidx minimums (#20). Then bump to 0.3.0.
+- [x] 0.3.0: run the example app on the real iPhone 17 and Pixel 6a on 9.0.0 (banner, interstitial, rewarded, rewarded
+  interstitial, app open, native ads, the UMP consent form), and build a real Tauri Android app (AGP 9.3.1, compileSdk 37,
+  minSdk 24) (#20). The results above were first taken on 8.5.1.
 - [ ] Decide what to do about Xcode 26 (today the iOS build needs Xcode 27 or later).
 - [ ] Check the first automatic upstream-tracking PR (see [UPSTREAM.md](UPSTREAM.md)) works end to end.
 
