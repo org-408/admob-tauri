@@ -29,7 +29,7 @@ pub fn init<R: Runtime, C: DeserializeOwned>(
     ));
     handle
       .run_mobile_plugin::<()>("setAppOrigins", serde_json::json!({ "origins": origins }))
-      .map_err(|e| crate::Error::from(e))?;
+      .map_err(crate::Error::from)?;
   }
   #[cfg(not(target_os = "android"))]
   let _ = app;
