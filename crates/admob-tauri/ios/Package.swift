@@ -14,9 +14,9 @@ let package = Package(
     dependencies: [
         .package(name: "Tauri", path: "../.tauri/tauri-api"),
         // Native ads' scroll tracking (@capacitor-community/admob 8.5.0 and later)
-        .package(url: "https://github.com/webview-native-ui/engine.git", from: "1.0.10"),
+        .package(url: "https://github.com/webview-native-ui/engine.git", from: "1.2.0"),
         // The native SDKs, as @capacitor-community/admob uses them (renovate.json keeps them in step with upstream)
-        .package(url: "https://github.com/googleads/swift-package-manager-google-mobile-ads.git", exact: "13.11.0"),
+        .package(url: "https://github.com/googleads/swift-package-manager-google-mobile-ads.git", exact: "13.13.0"),
         .package(url: "https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git", .upToNextMinor(from: "3.1.0")),
     ],
     targets: [

@@ -2,6 +2,7 @@ import Foundation
 import Tauri
 import WebKit
 import GoogleMobileAds
+import WebViewNativeUIEngine
 #if canImport(AppTrackingTransparency)
 import AppTrackingTransparency
 #endif
@@ -79,6 +80,7 @@ public class AdMobPlugin: Plugin {
     private let adRewardInterstitialExecutor = AdRewardInterstitialExecutor()
     private let consentExecutor = ConsentExecutor()
     private let nativeAdExecutor = NativeAdExecutor()
+    private var nativeAdDocument: NativeUIDocumentObservation?
 
     public override func load(webview: WKWebView) {
         self.webView = webview
@@ -437,7 +439,14 @@ extension AdMobPlugin {
 
     @objc public func startNativeAdFeed(_ invoke: Invoke) {
         let call = PluginCall(invoke)
-        DispatchQueue.main.async { self.nativeAdExecutor.startFeed(call) }
+        DispatchQueue.main.async {
+            if self.nativeAdDocument == nil, let webView = self.webView {
+                self.nativeAdDocument = NativeUIDocumentObservation(webView: webView) { [weak self] in
+                    self?.nativeAdExecutor.destroyAll(documentReplaced: true)
+                }
+            }
+            self.nativeAdExecutor.startFeed(call)
+        }
     }
 
     @objc public func destroyNativeAdFeed(_ invoke: Invoke) {

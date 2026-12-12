@@ -14,13 +14,17 @@ describe('track-upstream', () => {
     expect(ourUpstreamVersion()).toBe(JSON.parse(readFileSync(join(upstream, 'package.json'), 'utf8')).version);
   });
 
-  it('holds the native SDK versions that release pins', async () => {
-    const theirs = await pinsIn((file: string) => readFileSync(join(upstream, file), 'utf8'));
-    expect(differences(ourPins(), theirs)).toEqual([]);
-  });
-
   // Upstream 9.0.0 moved Android to the GMA Next-Gen SDK: its files are kept here as they were at the tag
   const fixture = (file: string) => readFileSync(join(__dirname, 'fixtures/upstream-9.0.0', file), 'utf8');
+
+  it('holds the native SDK versions that release pins', async () => {
+    const theirs = await pinsIn((file: string) => readFileSync(join(upstream, file), 'utf8'));
+    // The port of 9.0.0 is in steps (#15): iOS is on 9.0.0's pins (#18) while the tracked release is still 8.5.1. Android
+    // follows in #19; the tracked release moves to 9.0.0 in #20, and this override goes.
+    const iosOf9 = await pinsIn(fixture);
+    const ahead = { gmaIos: iosOf9.gmaIos, engineIos: iosOf9.engineIos };
+    expect(differences(ourPins(), { ...theirs, ...ahead })).toEqual([]);
+  });
 
   it('reads the pins of upstream 9.0.0', async () => {
     expect(await pinsIn(fixture)).toEqual({
