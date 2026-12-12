@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // @ts-expect-error plain JavaScript helper
-import { PINS, differences, ourPins, ourUpstreamVersion, pickReleases } from '../scripts/track-upstream.mjs';
+import { differences, ourPins, ourUpstreamVersion, pickReleases, pinsIn } from '../scripts/track-upstream.mjs';
 
 const upstream = join(__dirname, '..', 'node_modules/@capacitor-community/admob');
 
@@ -14,17 +14,30 @@ describe('track-upstream', () => {
     expect(ourUpstreamVersion()).toBe(JSON.parse(readFileSync(join(upstream, 'package.json'), 'utf8')).version);
   });
 
-  it('holds the native SDK versions that release pins', () => {
-    const theirs: Record<string, string> = {};
-    const files: Record<string, string> = {};
-    for (const [key, pin] of Object.entries(PINS as Record<string, { upstream: [string, RegExp] }>)) {
-      const [file, pattern] = pin.upstream;
-      files[file] ??= readFileSync(join(upstream, file), 'utf8');
-      const found = pattern.exec(files[file]!);
-      expect(found, `${key} in upstream ${file}`).not.toBeNull();
-      theirs[key] = found![1]!;
-    }
+  it('holds the native SDK versions that release pins', async () => {
+    const theirs = await pinsIn((file: string) => readFileSync(join(upstream, file), 'utf8'));
     expect(differences(ourPins(), theirs)).toEqual([]);
+  });
+
+  // Upstream 9.0.0 moved Android to the GMA Next-Gen SDK: its files are kept here as they were at the tag
+  const fixture = (file: string) => readFileSync(join(__dirname, 'fixtures/upstream-9.0.0', file), 'utf8');
+
+  it('reads the pins of upstream 9.0.0', async () => {
+    expect(await pinsIn(fixture)).toEqual({
+      gmaIos: '13.13.0',
+      umpIos: '3.1.0',
+      gmaAndroid: 'ads-mobile-sdk 1.2.1',
+      umpAndroid: '4.0.0',
+      engineAndroid: '[1.2.0,2.0.0)',
+      engineIos: '1.2.0',
+      engineNpm: '^1.2.0',
+    });
+  });
+
+  it('reports the Android artifact change of 9.0.0 as a difference', async () => {
+    const ours = ourPins();
+    const labels = (differences(ours, await pinsIn(fixture)) as string[][]).map(([label]) => label);
+    expect(labels).toContain('Google Mobile Ads (Android)');
   });
 
   it('sees a moved pin', () => {

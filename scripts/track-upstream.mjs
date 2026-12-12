@@ -33,10 +33,23 @@ export const PINS = {
     upstream: ['Package.swift', /google-user-messaging-platform\.git", [^"]*"([\d.]+)"/],
     ours: [PACKAGE_SWIFT, /(google-user-messaging-platform\.git", \.upToNextMinor\(from: ")([\d.]+)(")/],
   },
+  // The Android SDK changed artifact in upstream 9.0.0 (play-services-ads -> GMA Next-Gen). The pin is "<artifact> <version>";
+  // `variants` lists how each artifact is stated upstream and by us. A new artifact is a port by hand: it is reported,
+  // and `--apply` leaves our dependency alone (see `apply`).
   gmaAndroid: {
-    label: 'play-services-ads (Android)',
-    upstream: ['android/build.gradle', /playServicesAdsVersion = [^\n]*: '([^']+)'/],
-    ours: [BUILD_GRADLE, /(com\.google\.android\.gms:play-services-ads:)([^"]+)(")/],
+    label: 'Google Mobile Ads (Android)',
+    variants: [
+      {
+        artifact: 'play-services-ads',
+        upstream: ['android/build.gradle', /playServicesAdsVersion = [^\n]*: '([^']+)'/],
+        ours: [BUILD_GRADLE, /(com\.google\.android\.gms:play-services-ads:)([^"]+)(")/],
+      },
+      {
+        artifact: 'ads-mobile-sdk',
+        upstream: ['android/build.gradle', /mobileAdsNextGenVersion = [^\n]*: '([^']+)'/],
+        ours: [BUILD_GRADLE, /(com\.google\.android\.libraries\.ads\.mobile\.sdk:ads-mobile-sdk:)([^"]+)(")/],
+      },
+    ],
   },
   umpAndroid: {
     label: 'user-messaging-platform (Android)',
@@ -89,29 +102,47 @@ export async function upstreamReleases(ours) {
   return pickReleases(Object.keys(meta.versions), ours);
 }
 
-/** The versions upstream pins at `version`'s tag */
-export async function upstreamPins(version) {
+/** The pins stated in upstream's files; `readFile(path)` returns a file's text (at a release tag, or a fixture) */
+export async function pinsIn(readFile) {
   const files = {};
   const pins = {};
   for (const [key, pin] of Object.entries(PINS)) {
-    const [file, pattern] = pin.upstream;
-    files[file] ??= await (
-      await get(`https://raw.githubusercontent.com/capacitor-community/admob/v${version}/${file}`)
-    ).text();
-    const found = pattern.exec(files[file]);
-    if (!found) throw new Error(`${pin.label}: not found in upstream ${file} at v${version}`);
-    pins[key] = found[1];
+    let found;
+    for (const variant of pin.variants ?? [{ ...pin }]) {
+      const [file, pattern] = variant.upstream;
+      files[file] ??= await readFile(file);
+      const match = pattern.exec(files[file]);
+      if (match) {
+        found = pin.variants ? `${variant.artifact} ${match[1]}` : match[1];
+        break;
+      }
+    }
+    if (!found) throw new Error(`${pin.label}: not found in upstream's files`);
+    pins[key] = found;
   }
   return pins;
 }
 
+/** The versions upstream pins at `version`'s tag */
+export const upstreamPins = (version) =>
+  pinsIn(async (file) =>
+    (await get(`https://raw.githubusercontent.com/capacitor-community/admob/v${version}/${file}`)).text(),
+  );
+
 export function ourPins() {
   const pins = {};
   for (const [key, pin] of Object.entries(PINS)) {
-    const [file, pattern] = pin.ours;
-    const found = pattern.exec(read(file));
-    if (!found) throw new Error(`${pin.label}: not found in ${file}`);
-    pins[key] = found[2];
+    let found;
+    for (const variant of pin.variants ?? [{ ...pin }]) {
+      const [file, pattern] = variant.ours;
+      const match = pattern.exec(read(file));
+      if (match) {
+        found = pin.variants ? `${variant.artifact} ${match[2]}` : match[2];
+        break;
+      }
+    }
+    if (!found) throw new Error(`${pin.label}: not found in our files`);
+    pins[key] = found;
   }
   return pins;
 }
@@ -128,14 +159,21 @@ export function differences(ours, upstream) {
 // Gradle's "25.4.+" and "25.4.0" name the same line: only a different major.minor counts
 const sameVersion = (a, b) => a === b || a.replace(/\.[+\d]+$/, '') === b.replace(/\.[+\d]+$/, '');
 
+/** "<artifact> <version>" (a pin with `variants`) or a bare version */
+const splitPin = (value) => (value.includes(' ') ? value.split(' ') : [undefined, value]);
+
 function apply(version, pins) {
   const edits = {};
+  const ours = ourPins();
   for (const [key, pin] of Object.entries(PINS)) {
-    const [file, pattern] = pin.ours;
+    const [ourArtifact, ourVersion] = splitPin(ours[key]);
+    const [artifact, wanted] = splitPin(pins[key]);
+    // upstream changed the artifact (a port by hand): leave our dependency as it is, the difference stays reported
+    if (ourArtifact !== artifact) continue;
+    const [file, pattern] = (pin.variants?.find((v) => v.artifact === artifact) ?? pin).ours;
     edits[file] ??= read(file);
     // keep Gradle's `.+` form where we had it
-    const value =
-      /\.\+$/.test(ourPins()[key]) && !/\.\+$/.test(pins[key]) ? pins[key].replace(/\.\d+$/, '.+') : pins[key];
+    const value = /\.\+$/.test(ourVersion) && !/\.\+$/.test(wanted) ? wanted.replace(/\.\d+$/, '.+') : wanted;
     edits[file] = edits[file].replace(pattern, `$1${value}$3`);
   }
   for (const [file, text] of Object.entries(edits)) write(file, text);
