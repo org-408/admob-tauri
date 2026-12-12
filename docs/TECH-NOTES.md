@@ -55,6 +55,16 @@ Decisions of the port and what differs from the Capacitor plugin.
 - The SDK has no app-wide mute or volume: `setApplicationMuted` and `setApplicationVolume` resolve and do nothing on
   Android, as upstream does.
 
+## iOS: before `initialize()`
+
+The SDK itself loads ads without it, but upstream's `initialize` is also where the interstitial, rewarded and native ad
+executors get their reference to the plugin (`executor.plugin = self`). Until then they have no events, no root view
+controller and no WebView. Checked on the iOS 27 simulator (Issue #25): banner events arrive; `prepare*` and
+`loadAppOpen` resolve with no `Loaded` event for interstitial or rewarded; `load_native_ad` rejects with `AdMob WebView is
+unavailable`; showing a rewarded ad rejects with `No root view controller available`; `showInterstitial` and
+`showAppOpen` never settle. With `initialize()` first, the events arrive and the ads show. Upstream's code assigns the
+reference in the same place (read, not run), so nothing is changed here.
+
 ## iOS: the Google SDKs are binary frameworks
 
 The Google Mobile Ads SDK and the User Messaging Platform are `xcframework` binary targets of Swift Package Manager.
