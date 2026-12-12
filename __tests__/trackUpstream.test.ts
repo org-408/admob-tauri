@@ -14,14 +14,13 @@ describe('track-upstream', () => {
     expect(ourUpstreamVersion()).toBe(JSON.parse(readFileSync(join(upstream, 'package.json'), 'utf8')).version);
   });
 
+  it('holds the native SDK versions that release pins', async () => {
+    const theirs = await pinsIn((file: string) => readFileSync(join(upstream, file), 'utf8'));
+    expect(differences(ourPins(), theirs)).toEqual([]);
+  });
+
   // Upstream 9.0.0 moved Android to the GMA Next-Gen SDK: its files are kept here as they were at the tag
   const fixture = (file: string) => readFileSync(join(__dirname, 'fixtures/upstream-9.0.0', file), 'utf8');
-
-  it('holds the native SDK versions that release pins', async () => {
-    // The port of 9.0.0 is done in steps (#15). iOS (#18) and Android (#19) are on 9.0.0's pins while the tracked release
-    // (the devDependency) is still 8.5.1; #20 moves it, and this test then reads the installed package again.
-    expect(differences(ourPins(), await pinsIn(fixture))).toEqual([]);
-  });
 
   it('reads the pins of upstream 9.0.0', async () => {
     expect(await pinsIn(fixture)).toEqual({
