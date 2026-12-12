@@ -41,6 +41,15 @@ Decisions of the port and what differs from the Capacitor plugin.
 - Android Java and Kotlin keep upstream's package (`com.getcapacitor.community.admob`) so diffs against upstream stay
   small; the Tauri plugin class is `com.org408.admob.tauri.AdmobPlugin`.
 
+## Android: the GMA Next-Gen SDK (upstream 9.0.0)
+
+- The code is upstream's, merged file by file (`git merge-file` of upstream 8.5.1 -> 9.0.0 into ours); only the imports of
+  the Capacitor shim differ. `minSdk` stays 24, which the Next-Gen SDK supports; upstream's 26 is Capacitor 9's minimum.
+- `initialize()` reads the AdMob app ID from the manifest meta-data and initializes the SDK on a background thread
+  (Google's guidance); without the meta-data it rejects.
+- The SDK has no app-wide mute or volume: `setApplicationMuted` and `setApplicationVolume` resolve and do nothing on
+  Android, as upstream does.
+
 ## iOS: the Google SDKs are binary frameworks
 
 The Google Mobile Ads SDK and the User Messaging Platform are `xcframework` binary targets of Swift Package Manager.

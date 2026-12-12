@@ -1,7 +1,7 @@
 # admob-tauri
 
 A [Tauri 2](https://tauri.app) plugin for [Google AdMob](https://admob.google.com) on iOS and Android: a port of
-[`@capacitor-community/admob`](https://github.com/capacitor-community/admob) 8.5.1 that keeps its API (same method
+[`@capacitor-community/admob`](https://github.com/capacitor-community/admob) 9.0.0 that keeps its API (same method
 names, arguments, results and events), so an app moving from Capacitor to Tauri Mobile only changes an import.
 
 Banner, interstitial, rewarded, rewarded interstitial and app open ads, native ads, the Google UMP consent flow

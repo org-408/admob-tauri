@@ -1,6 +1,6 @@
 # admob-tauri
 
-`@capacitor-community/admob` 8.5.1 を Tauri 2 のモバイルプラグイン（iOS・Android）に移植する公開リポジトリ。API は上流と同じ名前・引数・結果・イベント。README・コードのコメント・PR は英語（Tauri コミュニティ向け）。手本は `org-408/purchases-tauri`。
+`@capacitor-community/admob` 9.0.0 を Tauri 2 のモバイルプラグイン（iOS・Android）に移植する公開リポジトリ。API は上流と同じ名前・引数・結果・イベント。README・コードのコメント・PR は英語（Tauri コミュニティ向け）。手本は `org-408/purchases-tauri`。
 
 - 作業の流れは [docs/WORKFLOW.md](docs/WORKFLOW.md) に従う
 
