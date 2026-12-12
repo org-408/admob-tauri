@@ -28,6 +28,14 @@ Decisions of the port and what differs from the Capacitor plugin.
   adds it to the content view's first child, which with Capacitor is a `CoordinatorLayout`; with Tauri the first child
   is the WebView itself. Capacitor's `bridge.getConfig()` (allowed origin rules) is replaced by `*` for the native ad
   placement message channel.
+- Android: the native ad UI channel (`NativeUIProjection.install`) must be installed on the main thread before the
+  WebView's first navigation, with the origin the page is served from (upstream: the bridge's server URL). Tauri calls
+  `Plugin.load(webView)` when the WebView is created, when `getUrl()` is still `null`, so the Rust side
+  (`src/origins.rs`) works the origin out from the configuration the way Tauri resolves a window URL (`devUrl`,
+  `frontendDist` URL, `tauri.localhost` and `useHttpsScheme`, `androidTauriProtocolHostname`, external window URLs)
+  and sends it to the plugin (`setAppOrigins`, not a page command); `InstallWhenReady` installs once both it and the
+  WebView are there. A window created at run time with a different URL gets no channel (native tracking remains).
+  iOS has no such channel (no script message handler, no origin rule), so there is nothing to port.
 - Types that Capacitor's native layer exposes (`CAPPluginCall`, `JSObject`, `JSArray`) are shimmed
   (`ios/.../PluginCall.swift`, `android/.../PluginCall.kt`) with the part upstream's code uses.
 - Android Java and Kotlin keep upstream's package (`com.getcapacitor.community.admob`) so diffs against upstream stay

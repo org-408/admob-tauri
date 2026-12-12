@@ -25,6 +25,8 @@ mod mobile;
 
 mod commands;
 mod error;
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+mod origins;
 
 pub use error::{Error, Result};
 

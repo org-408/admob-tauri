@@ -109,7 +109,8 @@ describe('admob-tauri has every method of @capacitor-community/admob', () => {
   });
 
   it('implements each in the Kotlin plugin, as @capacitor-community/admob does', () => {
-    const ours = kotlinMethods(`${crate}/android/src/main`);
+    // `setAppOrigins` is not a page command: the Rust side of the plugin sends the app's origin to the Android plugin
+    const ours = kotlinMethods(`${crate}/android/src/main`).filter((m) => m !== 'setAppOrigins');
     const theirs = all(
       readDir(`${upstream}/android/src/main`, '.java'),
       /@PluginMethod\s+public void (\w+)\(final PluginCall call\)/g,

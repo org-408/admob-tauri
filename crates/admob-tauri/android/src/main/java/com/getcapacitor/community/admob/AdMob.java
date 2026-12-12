@@ -22,6 +22,7 @@ import com.google.android.gms.ads.RequestConfiguration;
 import com.google.android.gms.ads.initialization.InitializationStatus;
 import com.google.android.gms.ads.initialization.OnInitializationCompleteListener;
 import java.util.Collections;
+import java.util.Set;
 import org.json.JSONException;
 
 /**
@@ -121,20 +122,22 @@ public class AdMob {
         return LOG_TAG;
     }
 
-    /** Called when the page's WebView exists (Tauri: Plugin.load(webView)) */
-    public void load() {
+    /**
+     * Installs the Native UI channel (upstream: with the bridge's server URL) for the given origins, the page's own.
+     * It has to happen on the main thread before the WebView navigates, when it has no URL yet, so Tauri hands the
+     * origins over from its configuration (AdmobPlugin.setAppOrigins).
+     */
+    public void installNativeUIChannel(Set<String> origins) {
         try {
-            // The page's own origin is the one allowed to reach the Native UI channel (upstream: the bridge's server URL)
-            String appUrl = getWebView().getUrl();
-            if (appUrl == null) throw new IllegalStateException("The page has no URL yet");
-            String origin = android.net.Uri.parse(appUrl).buildUpon().path(null).fragment(null).clearQuery().build().toString();
-            io.github.webview_native_ui.engine.NativeUIProjection.install(
-                getWebView(),
-                java.util.Collections.singleton(origin)
-            );
+            if (origins.isEmpty()) throw new IllegalStateException("The app's origin is unknown");
+            io.github.webview_native_ui.engine.NativeUIProjection.install(getWebView(), origins);
         } catch (Exception error) {
             android.util.Log.w(getLogTag(), "Native UI channel unavailable; retaining native tracking", error);
         }
+    }
+
+    /** Called when the page's WebView exists (Tauri: Plugin.load(webView)) */
+    public void load() {
         if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.WEB_MESSAGE_LISTENER)) {
             try {
                 androidx.webkit.WebViewCompat.addWebMessageListener(
