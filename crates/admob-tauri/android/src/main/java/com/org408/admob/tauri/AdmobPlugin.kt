@@ -18,10 +18,24 @@ class AdmobPlugin(private val activity: Activity) : Plugin(activity), AdMob.Host
     private var webView: WebView? = null
     private val admob = AdMob(this)
 
+    // The Native UI channel is installed on the main thread, before the WebView navigates (see AdMob.installNativeUIChannel)
+    private val nativeUI = InstallWhenReady { origins ->
+        activity.runOnUiThread { admob.installNativeUIChannel(origins) }
+    }
+
     override fun load(webView: WebView) {
         this.webView = webView
         super.load(webView)
         admob.load()
+        nativeUI.webViewReady()
+    }
+
+    // Sent by the Rust side of the plugin: the origin(s) the app's page is served from
+    @Command
+    fun setAppOrigins(invoke: Invoke) {
+        val origins = invoke.getArgs().getJSONArray("origins")
+        nativeUI.setOrigins((0 until origins.length()).map { origins.getString(it) }.toSet())
+        invoke.resolve()
     }
 
     override fun onDestroy() {

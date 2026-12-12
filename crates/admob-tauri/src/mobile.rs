@@ -12,13 +12,27 @@ use tauri::{
 tauri::ios_plugin_binding!(init_plugin_admob_tauri);
 
 pub fn init<R: Runtime, C: DeserializeOwned>(
-  _app: &AppHandle<R>,
+  app: &AppHandle<R>,
   api: PluginApi<R, C>,
 ) -> crate::Result<Admob<R>> {
   #[cfg(target_os = "android")]
   let handle = api.register_android_plugin("com.org408.admob.tauri", "AdmobPlugin")?;
   #[cfg(target_os = "ios")]
   let handle = api.register_ios_plugin(init_plugin_admob_tauri)?;
+  // The Android plugin installs the native ad UI channel for the app's origin before the page loads, and the
+  // WebView has no URL yet then (see `origins.rs`)
+  #[cfg(target_os = "android")]
+  {
+    let origins = crate::origins::app_origins(&crate::origins::Inputs::from_config(
+      app.config(),
+      tauri::is_dev(),
+    ));
+    handle
+      .run_mobile_plugin::<()>("setAppOrigins", serde_json::json!({ "origins": origins }))
+      .map_err(|e| crate::Error::from(e))?;
+  }
+  #[cfg(not(target_os = "android"))]
+  let _ = app;
   Ok(Admob(handle))
 }
 
