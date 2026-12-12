@@ -47,6 +47,11 @@ Decisions of the port and what differs from the Capacitor plugin.
   the Capacitor shim differ. `minSdk` stays 24, which the Next-Gen SDK supports; upstream's 26 is Capacitor 9's minimum.
 - `initialize()` reads the AdMob app ID from the manifest meta-data and initializes the SDK on a background thread
   (Google's guidance); without the meta-data it rejects.
+- Loading before `initialize()`: the SDK throws `IllegalStateException`. Checked on a Pixel 6a (9.0.0, SDK 1.2.1,
+  Issue #25). In a Capacitor app, upstream crashes on the native ad, `prepareInterstitial`, `loadAppOpen` and
+  `showBanner` (`prepareRewardVideoAd` rejects). Under Tauri the same calls reject and the app keeps running, so nothing
+  is added to upstream's code. The one quiet case is the native ad: `load_native_ad` rejects, but `NativeAdFeed`
+  (upstream's JavaScript) marks the slot failed without emitting `nativeAdFailedToLoad`.
 - The SDK has no app-wide mute or volume: `setApplicationMuted` and `setApplicationVolume` resolve and do nothing on
   Android, as upstream does.
 
