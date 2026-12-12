@@ -11,3 +11,4 @@ package-lock.json
 **/android/build
 **/android/.tauri
 **/ios/.build
+__tests__/fixtures

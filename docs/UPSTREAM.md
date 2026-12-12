@@ -6,6 +6,11 @@ This plugin is a port, so most of its value is staying in step with upstream. Th
 | ---- | ---------------- | ----------------------- |
 | Upstream's version (its API and native code) | `devDependencies["@capacitor-community/admob"]` in `package.json` (exact) | `track-upstream` workflow opens a PR; `__tests__/apiParity.test.ts` fails if methods or events were added or removed |
 | Google Mobile Ads SDK and User Messaging Platform versions | `ios/Package.swift` (Swift package pins), `android/build.gradle.kts` (Gradle) | the same PR: `scripts/track-upstream.mjs` copies the pins upstream states at its release tag |
+
+The Android Google Mobile Ads pin is `<artifact> <version>`: upstream 9.0.0 moved from `play-services-ads` to the GMA Next-Gen
+SDK (`ads-mobile-sdk`). When upstream's artifact differs from ours, the script reports it but `--apply` leaves our
+dependency alone: switching the artifact is a port by hand (see #15). `__tests__/fixtures/upstream-9.0.0` holds the
+files of that release the pin readers are tested against.
 | Upstream's Swift / Kotlin / Java code | `crates/admob-tauri/ios`, `android` | read the diff between upstream's tags (below) and port it by hand |
 
 ## The daily workflow
