@@ -6,9 +6,9 @@ Tauri plugin.
 ## Plan: publish to crates.io and npm
 
 The plan is to publish the crate and the npm package, both named `admob-tauri`, and to announce it to the Tauri
-community. Publishing is a deliberate step taken by the maintainer, not by CI: the tags (`v0.1.x`) exist, the registries
-are not published to yet. **It is published only after the plugin has been used in an actual app (not just the example
-app) on real devices, and what that turns up is fixed.**
+community. Publishing is a deliberate step taken by the maintainer, not by CI. It ships as an early 0.x release
+checked with the example app on real devices; use in a production app comes after publishing (decided 2026-12-13,
+[#29](https://github.com/org-408/admob-tauri/issues/29)).
 
 ## Before publishing
 
@@ -19,16 +19,19 @@ app) on real devices, and what that turns up is fixed.**
 - [x] iOS: the UMP consent form with the EEA test geography on the iPhone 17 (`REQUIRED`, then `OBTAINED`). The device has
   to be registered with `testDeviceIdentifiers`; without it the status stays `NOT_REQUIRED` and `showConsentForm`
   rejects with "Consent Form not available".
-- [ ] Use it in an actual app (the maintainer's own app, not the example app) on real iOS and Android devices, and fix what turns up.
-  **This gates publishing.**
 - [x] 0.3.0: run the example app on the real iPhone 17 and Pixel 6a on 9.0.0 (banner, interstitial, rewarded, rewarded
   interstitial, app open, native ads, the UMP consent form), and build a real Tauri Android app (AGP 9.3.1, compileSdk 37,
   minSdk 24) (#20). The results above were first taken on 8.5.1.
+- [x] README and LICENSE ship in both packages; a fresh app builds from the packaged artifacts (#29).
+
+## After publishing
+
+- [ ] Use it in an actual app (the maintainer's own app) on real iOS and Android devices, and fix what turns up.
 - [ ] Decide what to do about Xcode 26 (today the iOS build needs Xcode 27 or later).
 - [ ] Check the first automatic upstream-tracking PR (see [UPSTREAM.md](UPSTREAM.md)) works end to end.
 
 ## Done
 
 - All 32 methods and the events of upstream 9.0.0 (iOS on Google Mobile Ads 13.13.0, Android on the GMA Next-Gen SDK 1.2.1); `apiParity` guards the surface.
-- Verified on real devices with Google's test ads (iPhone 17, Pixel 6a) on 8.5.1 (legacy Android SDK); the example app's checks pass on both. To be repeated on 9.0.0 (above).
+- Verified on real devices with Google's test ads (iPhone 17, Pixel 6a) on 8.5.1 (legacy Android SDK) and again on 9.0.0 (#20).
 - Daily upstream tracking (`track-upstream.yml`).

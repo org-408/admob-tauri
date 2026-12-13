@@ -4,7 +4,7 @@ members = ["crates/admob-tauri"]
 exclude = ["examples/admob-tester/src-tauri"]
 
 [workspace.package]
-version = "0.3.0"
+version = "0.3.1"
 edition = "2021"
 rust-version = "1.85"
 license = "MIT"
@@ -12,8 +12,8 @@ authors = ["org-408"]
 repository = "https://github.com/org-408/admob-tauri"
 keywords = ["tauri", "tauri-plugin", "admob", "ads", "google-mobile-ads"]
 categories = ["api-bindings"]
-# Planned for crates.io, not published yet (docs/WORKFLOW.md)
-publish = false
+# Publishing is run by hand by the maintainer (docs/WORKFLOW.md)
+publish = true
 
 [workspace.dependencies]
 serde = "1"
