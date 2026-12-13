@@ -26,4 +26,5 @@
 
 ## 5. 本番・配布
 - 版は `v0.x.y`。`Cargo.toml`・`package.json`・Swift と Kotlin の版を同じにする（`apiParity` が見る）。マージ後、そのコミットに annotated tag `v<版>` を付ける
-- crates.io・npm への公開は、ユーザーの確認を取ってから
+- crates.io・npm への公開は、ユーザーの確認を取ってから。手順は tag を取り出した状態で `npm ci && npm run verify`、`cargo publish -p admob-tauri`、`npm publish -w admob-tauri`
+- パッケージに入る `crates/admob-tauri/README.md`・`LICENSE` は、ルートの写し。ルートを直したら写す（`__tests__/packaging.test.ts` が見る）。README のリンクは絶対 URL で書く

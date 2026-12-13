@@ -7,13 +7,10 @@ names, arguments, results and events), so an app moving from Capacitor to Tauri 
 Banner, interstitial, rewarded, rewarded interstitial and app open ads, native ads, the Google UMP consent flow
 (including the privacy options form) and iOS App Tracking Transparency.
 
-Status: **v0.3.0, not published to crates.io / npm yet.** Use it from git for now (see [Install](#install)).
-
-**Plan:** the intent is to publish `admob-tauri` to crates.io and npm, **after it has been used in an actual app on real
-devices** (not yet done). So far, with the example app: banner, interstitial, rewarded, app open and native ads
-have been run with Google's test ads on a real iPhone 17 and a Pixel 6a. On both, the consent form has been shown with the EEA
-test geography (`REQUIRED`, then `OBTAINED` after accepting), and on the iPhone the ATT dialog has been seen: declining
-gives `denied`, allowing gives `authorized` (upstream Capacitor 8.5.0 gives `authorized` on the same device too). See [Status and roadmap](docs/ROADMAP.md).
+Status: **v0.3.1, an early (0.x) release.** It has been tested with the example app and Google's test ads on a real
+iPhone 17 and a Pixel 6a (banner, interstitial, rewarded, rewarded interstitial, app open, native ads and the consent
+form; the ATT dialog on the iPhone). **It has not been used in a production app yet**, so please
+[report what you find](https://github.com/org-408/admob-tauri/issues). See [Status and roadmap](https://github.com/org-408/admob-tauri/blob/develop/docs/ROADMAP.md).
 
 This is an independent community project. It is not affiliated with or endorsed by Google, the Tauri Programme or the
 Capacitor Community. It is not an official Tauri plugin.
@@ -24,7 +21,7 @@ The native code is upstream's: the Swift and Kotlin/Java sources of `@capacitor-
 Mobile Ads SDK and the User Messaging Platform exactly as upstream does. Only the bridge differs: Capacitor's
 `CAPPluginCall` / `PluginCall` becomes a small shim over Tauri's `Invoke`, and Capacitor's `notifyListeners` becomes
 Tauri's `trigger`. The TypeScript API (`guest-js/`) is upstream's `src/` unchanged apart from import paths. Rust only
-passes each command through. See [docs/TECH-NOTES.md](docs/TECH-NOTES.md).
+passes each command through. See [docs/TECH-NOTES.md](https://github.com/org-408/admob-tauri/blob/develop/docs/TECH-NOTES.md).
 
 | Upstream                                             | Here                                                                       |
 | ---------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -35,16 +32,9 @@ passes each command through. See [docs/TECH-NOTES.md](docs/TECH-NOTES.md).
 
 ## Install
 
-Not on crates.io / npm yet. Until then, from git:
-
-```toml
-# src-tauri/Cargo.toml
-[dependencies]
-admob-tauri = { git = "https://github.com/org-408/admob-tauri", tag = "v0.3.0" }
-```
-
 ```sh
-npm install github:org-408/admob-tauri#v0.3.0   # TypeScript API (the package is in crates/admob-tauri)
+cargo add admob-tauri          # in src-tauri
+npm install admob-tauri        # TypeScript API
 ```
 
 Register the plugin and allow its commands:
@@ -164,7 +154,7 @@ npx tauri ios init && npx tauri ios dev "iPhone 17 Pro"     # iOS Simulator
 npx tauri android init && npx tauri android dev             # Android emulator
 ```
 
-Checks that run on every pull request ([CI](.github/workflows/ci.yml)): `cargo fmt`, `clippy -D warnings`,
+Checks that run on every pull request ([CI](https://github.com/org-408/admob-tauri/blob/develop/.github/workflows/ci.yml)): `cargo fmt`, `clippy -D warnings`,
 `cargo test`, `npm run verify` (format, build, type-check, tests), the Android Kotlin/Java unit tests, and, on
 `develop`, the iOS Swift build. `__tests__/apiParity.test.ts` checks that every method and event of
 `@capacitor-community/admob` exists on every layer (TypeScript, Rust command, permission, Swift, Kotlin).
@@ -173,7 +163,7 @@ Checks that run on every pull request ([CI](.github/workflows/ci.yml)): `cargo f
 
 A daily workflow opens a pull request when `@capacitor-community/admob` releases a new version, moving the pins
 (upstream's version and the Google Mobile Ads / UMP SDK versions it uses). If upstream's API changed, the parity
-test fails on that pull request and the change is ported on its branch. See [docs/UPSTREAM.md](docs/UPSTREAM.md).
+test fails on that pull request and the change is ported on its branch. See [docs/UPSTREAM.md](https://github.com/org-408/admob-tauri/blob/develop/docs/UPSTREAM.md).
 
 ## Contributing
 
@@ -184,4 +174,4 @@ the native code as close to upstream as possible so that upstream changes stay e
 ## License
 
 MIT. Portions are derived from `@capacitor-community/admob` (MIT, Copyright (c) 2021 Capacitor Community); see
-[LICENSE](LICENSE).
+[LICENSE](https://github.com/org-408/admob-tauri/blob/develop/LICENSE).
