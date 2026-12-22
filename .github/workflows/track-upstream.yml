@@ -8,9 +8,10 @@ name: Track upstream
 # A PR opened with GITHUB_TOKEN does not start CI. So this workflow starts CI on the branch itself
 # (`workflow_dispatch` is the one event GITHUB_TOKEN may trigger); the run shows on the branch's commit. With a
 # `TRACK_UPSTREAM_TOKEN` secret (a fine-grained token with contents and pull requests write) the PR gets CI as usual.
+#
+# Not used from 2026-12-16 (GitHub Actions' metered billing was stopped): writer-server runs scripts/follow-upstream.sh
+# every day instead (docs/UPSTREAM.md). The file is kept, but no longer scheduled.
 on:
-  schedule:
-    - cron: '0 0 * * *' # 9:00 JST
   workflow_dispatch:
 
 permissions:
