@@ -32,6 +32,6 @@ checked with the example app on real devices; use in a production app comes afte
 
 ## Done
 
-- All 32 methods and the events of upstream 9.0.0 (iOS on Google Mobile Ads 13.13.0, Android on the GMA Next-Gen SDK 1.2.1); `apiParity` guards the surface.
+- All 32 methods and the events of upstream 9.1.2 (iOS on Google Mobile Ads 13.13.0, Android on the GMA Next-Gen SDK 1.7.0); `apiParity` guards the surface.
 - Verified on real devices with Google's test ads (iPhone 17, Pixel 6a) on 8.5.1 (legacy Android SDK) and again on 9.0.0 (#20).
 - Daily upstream tracking (`scripts/follow-upstream.sh`, run by writer-server every day; `track-upstream.yml` until 2026-12-16).

@@ -32,15 +32,15 @@ kotlin {
 
 dependencies {
     implementation(project(":tauri-android"))
-    // The versions @capacitor-community/admob 9.0.0 uses (android/build.gradle): Google's GMA Next-Gen SDK
-    implementation("com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1")
+    // The versions @capacitor-community/admob 9.1.2 uses (android/build.gradle): Google's GMA Next-Gen SDK
+    implementation("com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0")
     implementation("com.google.android.ump:user-messaging-platform:4.0.0")
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.coordinatorlayout:coordinatorlayout:1.3.0")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.webkit:webkit:1.12.1")
     // Places the native ad over the page (native ads), as @capacitor-community/admob does
-    implementation("io.github.webview-native-ui:engine:[1.2.0,2.0.0)")
+    implementation("io.github.webview-native-ui:engine:[1.2.3,2.0.0)")
 
     testImplementation("org.mockito:mockito-inline:5.2.0")
     testImplementation("org.mockito:mockito-junit-jupiter:5.15.2")

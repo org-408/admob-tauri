@@ -55,8 +55,8 @@ describe('admob-tauri has every method of @capacitor-community/admob', () => {
   const methods = upstreamMethods();
   const commands: string[] = methods.map(snake);
 
-  it('reads the methods of @capacitor-community/admob 9.0.0', () => {
-    expect(read(`${upstream}/package.json`)).toContain('"version": "9.0.0"');
+  it('reads the methods of @capacitor-community/admob 9.1.2', () => {
+    expect(read(`${upstream}/package.json`)).toContain('"version": "9.1.2"');
     expect(methods).toContain('showBanner');
     expect(methods).toContain('requestConsentInfo');
     expect(methods).toHaveLength(32);
