@@ -32,7 +32,7 @@ kotlin {
 
 dependencies {
     implementation(project(":tauri-android"))
-    // The versions @capacitor-community/admob 9.0.0 uses (android/build.gradle): Google's GMA Next-Gen SDK
+    // The versions @capacitor-community/admob 9.1.2 uses (android/build.gradle): Google's GMA Next-Gen SDK
     implementation("com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0")
     implementation("com.google.android.ump:user-messaging-platform:4.0.0")
     implementation("androidx.appcompat:appcompat:1.7.1")

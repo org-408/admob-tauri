@@ -52,6 +52,10 @@ Decisions of the port and what differs from the Capacitor plugin.
   `showBanner` (`prepareRewardVideoAd` rejects). Under Tauri the same calls reject and the app keeps running, so nothing
   is added to upstream's code. The one quiet case is the native ad: `load_native_ad` rejects, but `NativeAdFeed`
   (upstream's JavaScript) marks the slot failed without emitting `nativeAdFailedToLoad`.
+- Upstream 9.0.1 to 9.1.2 (SDK 1.7.0, engine 1.2.3 or later, and `coarseLocationCollectionEnabled`) are ported as the
+  `git diff v9.0.0..v9.1.2 -- src android` patch; upstream's iOS code did not change. The Swift plugin ignores
+  `coarseLocationCollectionEnabled` (upstream: "ignored on iOS"). The Android behaviour of 1.7.0 is not yet checked on a
+  device (the checks above were taken on 1.2.1).
 - The SDK has no app-wide mute or volume: `setApplicationMuted` and `setApplicationVolume` resolve and do nothing on
   Android, as upstream does.
 

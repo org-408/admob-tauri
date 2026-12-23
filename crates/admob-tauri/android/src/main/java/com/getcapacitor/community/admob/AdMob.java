@@ -366,7 +366,7 @@ public class AdMob {
     // REQUEST CONFIGURATION
     // ---------------------------------------------------------
 
-    private RequestConfiguration createRequestConfiguration(final PluginCall call) {
+    RequestConfiguration createRequestConfiguration(final PluginCall call) {
         // Testing Devices
         final boolean initializeForTesting = call.getBoolean("initializeForTesting", false);
         final JSArray testingDevices = initializeForTesting
@@ -422,6 +422,7 @@ public class AdMob {
 
         try {
             RequestConfiguration requestConfiguration = new RequestConfiguration.Builder()
+                .setCoarseLocationCollectionEnabled(call.getBoolean("coarseLocationCollectionEnabled", false))
                 .setTestDeviceIds(testingDevices.<String>toList())
                 .setTagForChildDirectedTreatment(tagForChildDirectedTreatmentValue)
                 .setTagForUnderAgeOfConsent(tagForUnderAgeOfConsentValue)
@@ -430,7 +431,7 @@ public class AdMob {
             return requestConfiguration;
         } catch (JSONException error) {
             call.reject(error.toString());
-            return new RequestConfiguration.Builder().build();
+            return new RequestConfiguration.Builder().setCoarseLocationCollectionEnabled(false).build();
         }
     }
 

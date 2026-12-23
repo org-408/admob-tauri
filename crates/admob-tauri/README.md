@@ -1,13 +1,13 @@
 # admob-tauri
 
 A [Tauri 2](https://tauri.app) plugin for [Google AdMob](https://admob.google.com) on iOS and Android: a port of
-[`@capacitor-community/admob`](https://github.com/capacitor-community/admob) 9.0.0 that keeps its API (same method
+[`@capacitor-community/admob`](https://github.com/capacitor-community/admob) 9.1.2 that keeps its API (same method
 names, arguments, results and events), so an app moving from Capacitor to Tauri Mobile only changes an import.
 
 Banner, interstitial, rewarded, rewarded interstitial and app open ads, native ads, the Google UMP consent flow
 (including the privacy options form) and iOS App Tracking Transparency.
 
-Status: **v0.3.1, an early (0.x) release.** It has been tested with the example app and Google's test ads on a real
+Status: **v0.3.2, an early (0.x) release.** It has been tested with the example app and Google's test ads on a real
 iPhone 17 and a Pixel 6a (banner, interstitial, rewarded, rewarded interstitial, app open, native ads and the consent
 form; the ATT dialog on the iPhone). **It has not been used in a production app yet**, so please
 [report what you find](https://github.com/org-408/admob-tauri/issues). See [Status and roadmap](https://github.com/org-408/admob-tauri/blob/develop/docs/ROADMAP.md).
@@ -85,8 +85,12 @@ Add your AdMob app ID to the app's `AndroidManifest.xml` (`src-tauri/gen/android
 
 `minSdk` 24 or later. The plugin adds the `INTERNET` and `ACCESS_NETWORK_STATE` permissions.
 
+Automatic coarse location collection for ad requests is off, even if the app has location permission (Google Mobile Ads
+Next-Gen 1.7.0, as upstream 9.1.0 does). To opt in, call `AdMob.initialize({ coarseLocationCollectionEnabled: true })`; it
+does not request the permission and is ignored on iOS.
+
 Android uses Google's [GMA Next-Gen SDK](https://developers.google.com/admob/android/next-gen/migration) (as upstream
-9.0.0 does), which changes a few things you may notice:
+9.1.2 does), which changes a few things you may notice:
 
 - `initialize()` rejects when the `APPLICATION_ID` meta-data above is missing.
 - `setApplicationMuted()` and `setApplicationVolume()` resolve but do nothing on Android: the SDK has no app-wide mute or
@@ -119,7 +123,7 @@ await AdMob.showBanner({
 - Android (the SDK requires it): banner, interstitial, rewarded and app open calls reject with `MobileAds.initialize must
   be called before using the Google Mobile Ads SDK.` A native ad feed fails without any event: the slot stays empty and
   is not retried, even after a later `initialize()`. (`@capacitor-community/admob` 9.0.0 crashes on most of these calls
-  instead.)
+  instead; not rechecked on 9.1.x.)
 - iOS: banners work and the `prepare*` and `loadAppOpen` calls resolve, but interstitial and rewarded events never
   arrive and the native ad slot stays empty. Showing a rewarded ad rejects; showing an interstitial or app open ad never
   settles.
