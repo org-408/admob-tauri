@@ -45,6 +45,14 @@ hand.
 6. Raise the version (`Cargo.toml`, both `package.json`). Once it is merged to `develop`, run `scripts/tag.sh` to tag it
    (`auto-tag.yml` did this until 2026-12-16).
 
+## Porting with an AI
+
+Two files are for an automated port of the pull request above (the runner is kept outside this repository):
+
+- `scripts/port-upstream.md`: the instructions for this kit (where each upstream file goes, what the bridge replaces,
+  everything a new method or a version bump touches). Keep it in step with the layout.
+- `scripts/port-checks.sh`: the checks a port must pass, the ones of `ci.yml`, on one Mac. It can be run by hand too.
+
 ## When the SDKs are newer than upstream's pins
 
 Upstream pins an exact Google Mobile Ads iOS version. We follow upstream's pin rather than moving ahead of it, so
