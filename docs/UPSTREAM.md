@@ -25,12 +25,25 @@ hand.
 - Until 2026-12-16 this was `.github/workflows/track-upstream.yml`. GitHub Actions is no longer used (its metered
   billing was stopped); the file is kept, but no longer scheduled.
 - A branch without a pull request is unfinished work: the next run opens it.
-- No CI runs on the pull request. Before merging, run the local CI (`/ci-local`) on its branch.
+- No CI runs on the pull request. The automated port below checks it; when you finish one by hand, run the local CI
+  (`/ci-local`) on its branch before merging.
 - Run it by hand: `scripts/follow-upstream.sh` (it leaves your working tree alone; `--check` says what it would push and
   open, and does neither), or just look: `node scripts/track-upstream.mjs`, `--version <x.y.z>` (a given release),
   `--apply` (move the pins).
 
-## Porting an upstream change
+## The automated port
+
+From 2026-12-24 the pull request is ported and released without a person. org-408/writer-server
+(`apps/web/lib/upstream-port/`) looks for it every hour, runs the port on a Mac (Xcode Cloud, org-408/kit-port-host), and
+judges the result (the rules of org-408/dep-keeper and a reviewing AI). If nothing stops it, it pushes the port with a
+`Port-Job:` line and the `local-ci` mark, merges it into `develop` and runs `scripts/tag.sh`. A release with nothing to
+port leaves our version as it is: the pull request is merged and no tag is made.
+
+It stops, leaves the pull request open, comments the reason and sends a mail when a check fails, a rule or the reviewer
+objects, or `develop` moved meanwhile. Then port or finish it by hand as below. A pull request with a commit by anyone
+but the bot is never touched: push to the branch to take it over.
+
+## Porting an upstream change by hand
 
 1. Let the pull request fail: `apiParity` names the missing or removed method or event.
 2. In an upstream clone: `git diff v<old>..v<new> -- src ios android`. Copy `src/` changes to
@@ -47,7 +60,7 @@ hand.
 
 ## Porting with an AI
 
-Two files are for an automated port of the pull request above (the runner is kept outside this repository):
+Two files here are read by the automated port (its runner is `scripts/port.mjs` of org-408/dep-keeper):
 
 - `scripts/port-upstream.md`: the instructions for this kit (where each upstream file goes, what the bridge replaces,
   everything a new method or a version bump touches). Keep it in step with the layout.
