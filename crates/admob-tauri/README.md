@@ -15,6 +15,14 @@ form; the ATT dialog on the iPhone). **It has not been used in a production app 
 This is an independent community project. It is not affiliated with or endorsed by Google, the Tauri Programme or the
 Capacitor Community. It is not an official Tauri plugin.
 
+## Apps using it
+
+None that we know of yet. Using it in yours? Open a pull request that adds it here.
+
+Two sibling plugins, ported the same way, are in our own apps:
+[purchases-tauri](https://github.com/org-408/purchases-tauri#apps-using-it) (RevenueCat), and Cloud Messaging from
+[firebase-tauri](https://github.com/org-408/firebase-tauri#apps-using-it).
+
 ## How it is built
 
 The native code is upstream's: the Swift and Kotlin/Java sources of `@capacitor-community/admob`, calling the Google
