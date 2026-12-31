@@ -26,12 +26,13 @@
 
 ## 5. 本番・配布
 - 版は `v0.x.y`。`Cargo.toml`・`package.json`・Swift と Kotlin の版を同じにする（`apiParity` が見る）。マージ後、マージしたセッションがこの機械で `scripts/tag.sh` を打ち、origin/develop の先頭に annotated tag `v<版>` を付ける（2026-12-16 から。GitHub Actions の `auto-tag.yml` は従量課金を止めたので使わない。ファイルだけ残して、push では動かないようにしてある）
-- 版を出すとき（毎回ユーザーの OK を取る。同じ版は消せない・上書きできない）:
+- 上流の移植で上がった版は、人の手なしで公開まで進む（2026-12-31 ユーザーの決定）。org-408/writer-server が印を打ったあと `release.yml` を `publish=true` で始め、結果をメールで知らせる。落ちたら PR にも理由とやり直し方を書く
+- 手で上げた版を出すとき（毎回ユーザーの OK を取る。同じ版は消せない・上書きできない）:
   1. 印を打つ前に、この機械で `cargo publish --workspace --dry-run`。梱包した中身だけで組み立つかを見る（公開用のワークフローは組み立てをしない）
   2. 印を打ったら空打ち: `gh workflow run release.yml -R org-408/admob-tauri -f tag=v<版>`
   3. 公開: 同じ命令に `-f publish=true` を足す。もう出ている分は飛ばすので、途中で落ちたらもう一度打てばよい
 - `.github/workflows/release.yml` は Trusted Publishing で出す（トークンを置かない・パスキーの承認が要らない）。試験はしない。2026-12-16 に止めたのは CI で、公開の仕事は対象の外。admob-tauri・purchases-tauri・firebase-tauri で同じ中身なので、直すときは 3 つ一緒に
-- **初回だけ、登録がまだ要る（2026-12-31 の時点で未登録）**。npm は登録してから 2 日以内に 1 回公開しないと無効になるので、次の版の空打ちが通ってから行う。値はどれも Owner `org-408`・Repository `admob-tauri`・Workflow `release.yml`・Environment は空
+- **初回だけ、登録がまだ要る（2026-12-31 の時点で未登録）**。npm は登録してから 2 日以内に 1 回公開しないと無効になるので、次の版が出たときに行う。登録が無いあいだは、自動の公開は crates.io の鍵を取る段で止まり、何も出ない。登録したら下の 3 を打つ。値はどれも Owner `org-408`・Repository `admob-tauri`・Workflow `release.yml`・Environment は空
   - npm（`admob-tauri`）: パッケージの Settings → Trusted publishing。Allowed actions で `npm publish` も選ぶ（既定は段階公開だけで、そのままだと落ちる）。本人のパスキーの承認が要る
   - crates.io（`admob-tauri`）: クレートの Settings → Trusted Publishing
   - 登録が済んで 1 回出せたら、この項目を書き直す。登録の前に出すときは、印を取り出して `cargo publish -p <クレート>`・`npm publish -w <パッケージ>`（npm は 1 つずつパスキーの承認）

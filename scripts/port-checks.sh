@@ -40,6 +40,9 @@ step npm-verify npm run verify
 step cargo-fmt cargo fmt --all --check
 step cargo-clippy cargo clippy --workspace --all-targets -- -D warnings
 step cargo-test cargo test --workspace
+# What is packaged builds on its own: the last check before the version is published without a person (release.yml does
+# not build). --allow-dirty: a port is checked before it is committed
+step cargo-package cargo publish --workspace --dry-run --locked --allow-dirty
 # 15.0: what an app sets with bundle.iOS.minimumSystemVersion (README)
 step swift-ios env IPHONEOS_DEPLOYMENT_TARGET=15.0 cargo check --workspace --target aarch64-apple-ios-sim
 # Before gradle: the plugin's build script copies Tauri's Android library next to the plugin
