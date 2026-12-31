@@ -36,7 +36,7 @@ hand.
 From 2026-12-24 the pull request is ported and released without a person. org-408/writer-server
 (`apps/web/lib/upstream-port/`) looks for it every hour, runs the port on a Mac (Xcode Cloud, org-408/kit-port-host), and
 judges the result (the rules of org-408/dep-keeper and a reviewing AI). If nothing stops it, it pushes the port with a
-`Port-Job:` line and the `local-ci` mark, merges it into `develop` and runs `scripts/tag.sh`. A release with nothing to
+`Port-Job:` line and the `local-ci` mark, merges it into `develop`, runs `scripts/tag.sh` and publishes the version to crates.io and npm. A release with nothing to
 port leaves our version as it is: the pull request is merged and no tag is made.
 
 It stops, leaves the pull request open, comments the reason and sends a mail when a check fails, a rule or the reviewer
@@ -64,7 +64,8 @@ Two files here are read by the automated port (its runner is `scripts/port.mjs` 
 
 - `scripts/port-upstream.md`: the instructions for this kit (where each upstream file goes, what the bridge replaces,
   everything a new method or a version bump touches). Keep it in step with the layout.
-- `scripts/port-checks.sh`: the checks a port must pass, the ones of `ci.yml`, on one Mac. It can be run by hand too.
+- `scripts/port-checks.sh`: the checks a port must pass, the ones of `ci.yml` and that the crate builds as packaged, on one
+  Mac. It can be run by hand too.
 
 ## When the SDKs are newer than upstream's pins
 
