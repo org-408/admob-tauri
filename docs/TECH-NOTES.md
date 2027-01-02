@@ -18,7 +18,15 @@ Decisions of the port and what differs from the Capacitor plugin.
 - **Channels in arguments.** Tauri hands a plugin without a Rust command nothing to open a page's `Channel`; here the
   Rust command opens any channel id in its arguments (`mobile.rs`) so the native plugin could send on it.
 - **Platform.** `init()` injects `window.__ADMOB_TAURI__.platform`; `index.ts` uses the native plugin on `ios` and
-  `android`, and upstream's web stand-in (`web.ts`) elsewhere.
+  `android`, `desktop.ts` on `desktop`, and upstream's web stand-in (`web.ts`) in a plain browser. `getPlatform()`
+  still says `web` on a PC, as the ported code expects one of Capacitor's three names.
+- **On a PC** there are no ads. Upstream's stand-in says the opposite (`canRequestAds: true`, `prepare*` resolves) and
+  drops listeners, so an app waiting for `Dismissed` would wait forever. `web.ts` stays a copy of upstream's;
+  `AdMobDesktop extends AdMobWeb` overrides the answers on top of it: consent says ads cannot be requested, preparing or
+  showing a full-screen ad sends `FailedToLoad` / `FailedToShow` (`code: -1`, as upstream sends for failures outside the
+  SDK) and rejects with `UNAVAILABLE`, and a banner sends `FailedToLoad` and resolves. The event is sent in a task of its
+  own, so an app that loads again from `FailedToLoad` does not freeze the page. `apiParity` sorts every upstream method
+  into overridden or inherited and fails on one that is in neither list.
 
 ## Differences from Capacitor
 

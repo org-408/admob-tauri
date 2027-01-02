@@ -10,7 +10,7 @@ pub fn init<R: Runtime, C: DeserializeOwned>(
 }
 
 /// Google Mobile Ads is an iOS and Android SDK. On desktop the TypeScript side never calls these commands:
-/// like @capacitor-community/admob on the web, it uses its stand-in (`web.ts`)
+/// it answers by itself that there are no ads (`guest-js/desktop.ts`)
 pub struct Admob<R: Runtime>(#[allow(dead_code)] AppHandle<R>);
 
 impl<R: Runtime> Admob<R> {
