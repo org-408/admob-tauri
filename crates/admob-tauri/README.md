@@ -7,7 +7,7 @@ names, arguments, results and events), so an app moving from Capacitor to Tauri 
 Banner, interstitial, rewarded, rewarded interstitial and app open ads, native ads, the Google UMP consent flow
 (including the privacy options form) and iOS App Tracking Transparency.
 
-Status: **v0.3.2, an early (0.x) release.** It has been tested with the example app and Google's test ads on a real
+Status: **v0.4.0, an early (0.x) release.** It has been tested with the example app and Google's test ads on a real
 iPhone 17 and a Pixel 6a (banner, interstitial, rewarded, rewarded interstitial, app open, native ads and the consent
 form; the ATT dialog on the iPhone). **It has not been used in a production app yet**, so please
 [report what you find](https://github.com/org-408/admob-tauri/issues). See [Status and roadmap](https://github.com/org-408/admob-tauri/blob/develop/docs/ROADMAP.md).
@@ -151,8 +151,9 @@ The API is the one of `@capacitor-community/admob`: see its
   the platform:
   - `requestConsentInfo()` and `showConsentForm()` resolve with `canRequestAds: false`, and nothing is required.
   - Preparing, loading or showing an interstitial, rewarded, rewarded interstitial or app open ad sends the format's
-    `FailedToLoad` / `FailedToShow` event and rejects. A failed load does the same on a phone; only the
-    code differs (`UNAVAILABLE` here, the SDK's on a phone). Handle the failure, and do not wait for `Dismissed` alone.
+    `FailedToLoad` / `FailedToShow` event and rejects with the code `UNAVAILABLE`. A failed load does the same on a
+    phone, with the SDK's code instead (an app open ad rejects there without a code). Handle the failure, and do not
+    wait for `Dismissed` alone.
   - `showBanner()` and `prepareBanner()` show nothing, send `FailedToLoad` and resolve.
   - Starting a native ad feed and `getAdaptiveBannerSize()` reject. The other calls answer as in a browser: most do
     nothing, and `trackingAuthorizationStatus()` is `authorized`.
@@ -161,6 +162,13 @@ The API is the one of `@capacitor-community/admob`: see its
   adds it next to a `CoordinatorLayout`). There is no Capacitor `SystemBars` plugin in Tauri, so the banner's
   `insetsHandling` follows the "disable" behaviour.
 - Rejections carry `code` and `message` (and `data` when upstream sends it) on an `Error`, as `CapacitorException` does.
+
+### Upgrading from 0.3.x
+
+Only the answers on a PC changed in 0.4.0; iOS, Android and plain browsers behave as before. In 0.3.x a PC answered like
+upstream's web stand-in: `canRequestAds: true`, and preparing or showing an ad resolved without any event. Now consent
+answers `canRequestAds: false`, and preparing or showing a full-screen ad fails with `UNAVAILABLE` (a banner only sends
+`FailedToLoad`). If your app runs on a PC, catch these rejections; the list above has the details.
 
 ## Testing
 

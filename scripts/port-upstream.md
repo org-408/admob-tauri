@@ -171,10 +171,6 @@ Leave `@since` tags as upstream has them, and leave `__tests__/fixtures/` and re
 - minor (`0.x.y` to `0.x+1.0`): an app may have to change something (a removed, renamed or differently behaving API, a
   higher minimum OS or toolchain, a replaced native SDK), or upstream released a new major
 
-Not released yet: on a PC the plugin now answers "no ads" (`desktop.ts`, after 0.3.2), which an app may notice. The
-next version is therefore at least a minor one, whatever upstream changed, and its summary names this change. Delete
-this paragraph in the commit that raises the version.
-
 Write it in all of these:
 
 - `Cargo.toml` (`[workspace.package] version`)
