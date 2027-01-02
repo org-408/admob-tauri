@@ -151,10 +151,11 @@ The API is the one of `@capacitor-community/admob`: see its
   the platform:
   - `requestConsentInfo()` and `showConsentForm()` resolve with `canRequestAds: false`, and nothing is required.
   - Preparing, loading or showing an interstitial, rewarded, rewarded interstitial or app open ad sends the format's
-    `FailedToLoad` / `FailedToShow` event and rejects with the code `UNAVAILABLE`, as a failed load does on a phone.
-    Handle both, and do not wait for `Dismissed` alone.
+    `FailedToLoad` / `FailedToShow` event and rejects. A failed load does the same on a phone; only the
+    code differs (`UNAVAILABLE` here, the SDK's on a phone). Handle the failure, and do not wait for `Dismissed` alone.
   - `showBanner()` and `prepareBanner()` show nothing, send `FailedToLoad` and resolve.
-  - Starting a native ad feed and `getAdaptiveBannerSize()` reject. The remaining calls do nothing.
+  - Starting a native ad feed and `getAdaptiveBannerSize()` reject. The other calls answer as in a browser: most do
+    nothing, and `trackingAuthorizationStatus()` is `authorized`.
 - In a plain browser the calls answer like upstream's web stand-in (most log and resolve, no events); no ads are shown.
 - Android: the banner is added to the activity's content view (Tauri's WebView is the content view itself; upstream
   adds it next to a `CoordinatorLayout`). There is no Capacitor `SystemBars` plugin in Tauri, so the banner's
