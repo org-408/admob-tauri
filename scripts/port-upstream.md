@@ -59,7 +59,8 @@ The package has **no TypeScript `src/` and no Android tests**: read the TypeScri
 Files that exist only here (the bridge):
 
 - TypeScript: `guest-js/index.ts` (stands in for `registerPlugin`; add upstream's new exports to it), `bridge.ts`,
-  `commands.ts`, `capacitor.ts` and `web-plugin.ts` (stand in for `@capacitor/core`)
+  `commands.ts`, `capacitor.ts` and `web-plugin.ts` (stand in for `@capacitor/core`), `desktop.ts` (the answers on a
+  PC). `web.ts` is a copy of upstream's and stays one; the PC's answers go into `desktop.ts`, the layer on top of it
 - Rust: `src/`, `build.rs`, `permissions/default.toml`
 - Swift: `ios/Sources/AdmobTauri/PluginCall.swift`
 - Kotlin: `android/src/main/java/com/org408/admob/tauri/` (`AdmobPlugin.kt`, `PluginCall.kt`, `InstallWhenReady.kt`)
@@ -98,7 +99,10 @@ Touch all of these (`apiParity` checks most of them; keep the form of the neighb
 regular expressions):
 
 1. `guest-js/`: the definitions interface of the feature, its option and result types, the `index.ts` exports, and the
-   web stand-in `web.ts`
+   web stand-in `web.ts` (as upstream has it). Then decide the answer on a PC and add the method to one of the lists
+   in "the answers on a PC" of `__tests__/apiParity.test.ts`: a method that loads or shows an ad, or says that one is
+   available, is overridden in `desktop.ts` (send the format's failure event, then reject with `unavailable`; a banner
+   resolves) and tested in `__tests__/desktop.test.ts`; a harmless one is inherited
 2. `guest-js/commands.ts`: `method: 'snake_case'`
 3. `src/commands.rs`: a line in `commands!`
 4. `build.rs`: `COMMANDS`
@@ -166,6 +170,10 @@ Leave `@since` tags as upstream has them, and leave `__tests__/fixtures/` and re
 - patch (`0.x.y` to `0.x.y+1`): the release only adds to the API or fixes things, so an app needs no change
 - minor (`0.x.y` to `0.x+1.0`): an app may have to change something (a removed, renamed or differently behaving API, a
   higher minimum OS or toolchain, a replaced native SDK), or upstream released a new major
+
+Not released yet: on a PC the plugin now answers "no ads" (`desktop.ts`, after 0.3.2), which an app may notice. The
+next version is therefore at least a minor one, whatever upstream changed, and its summary names this change. Delete
+this paragraph in the commit that raises the version.
 
 Write it in all of these:
 

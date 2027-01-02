@@ -33,7 +33,7 @@ passes each command through. See [docs/TECH-NOTES.md](https://github.com/org-408
 
 | Upstream                                             | Here                                                                       |
 | ---------------------------------------------------- | -------------------------------------------------------------------------- |
-| `src/**/*.ts`                                        | `crates/admob-tauri/guest-js/` (same files; `index.ts`, `bridge.ts` new)   |
+| `src/**/*.ts`                                        | `crates/admob-tauri/guest-js/` (same files; `index.ts`, `bridge.ts`, `desktop.ts` and others new) |
 | `ios/Sources/AdMobPlugin/**`                         | `crates/admob-tauri/ios/Sources/AdmobTauri/` (+ `PluginCall.swift`)        |
 | `android/src/main/java/.../admob/**`                 | `crates/admob-tauri/android/src/main/java/` (+ `PluginCall.kt`, `AdmobPlugin.kt`) |
 | `registerPlugin('AdMob')`, `@PluginMethod`           | Tauri commands (`src/commands.rs`, `build.rs`, `permissions/`)             |
@@ -147,8 +147,16 @@ The API is the one of `@capacitor-community/admob`: see its
 - `addListener` returns `Promise<PluginListenerHandle>` as in Capacitor; it is built on Tauri's `addPluginListener`.
   It needs the `admob-tauri:allow-register-listener` / `allow-remove-listener` permissions (in `default`).
 - `PluginListenerHandle` is exported from `admob-tauri` (Capacitor exports it from `@capacitor/core`).
-- Off iOS and Android (a desktop webview, a browser), the calls answer like upstream's web stand-in (they log and
-  resolve); no ads are shown.
+- On a PC (Tauri on Windows, macOS or Linux) the plugin answers that there are no ads, so an app does not have to check
+  the platform:
+  - `requestConsentInfo()` and `showConsentForm()` resolve with `canRequestAds: false`, and nothing is required.
+  - Preparing, loading or showing an interstitial, rewarded, rewarded interstitial or app open ad sends the format's
+    `FailedToLoad` / `FailedToShow` event and rejects. A failed load does the same on a phone; only the
+    code differs (`UNAVAILABLE` here, the SDK's on a phone). Handle the failure, and do not wait for `Dismissed` alone.
+  - `showBanner()` and `prepareBanner()` show nothing, send `FailedToLoad` and resolve.
+  - Starting a native ad feed and `getAdaptiveBannerSize()` reject. The other calls answer as in a browser: most do
+    nothing, and `trackingAuthorizationStatus()` is `authorized`.
+- In a plain browser the calls answer like upstream's web stand-in (most log and resolve, no events); no ads are shown.
 - Android: the banner is added to the activity's content view (Tauri's WebView is the content view itself; upstream
   adds it next to a `CoordinatorLayout`). There is no Capacitor `SystemBars` plugin in Tauri, so the banner's
   `insetsHandling` follows the "disable" behaviour.

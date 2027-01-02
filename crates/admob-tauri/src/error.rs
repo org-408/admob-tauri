@@ -22,7 +22,7 @@ pub enum Error {
     message: String,
     data: Option<Value>,
   },
-  /// The command has no implementation here (desktop: the TypeScript side uses its web stand-in instead)
+  /// The command has no implementation here (desktop: the TypeScript side answers by itself instead)
   #[error("{0}")]
   Unimplemented(String),
   #[cfg(mobile)]

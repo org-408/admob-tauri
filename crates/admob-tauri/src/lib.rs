@@ -41,8 +41,8 @@ pub const PLUGIN_NAME: &str = "admob-tauri";
 /// The commands as (Tauri command, Swift / Kotlin method), in the order of the plugin's methods
 pub const COMMANDS: &[(&str, &str)] = commands::COMMANDS;
 
-/// Where the plugin runs: the TypeScript side calls the native plugin on `ios` and `android`, and otherwise uses
-/// the same stand-in as @capacitor-community/admob on the web (`web.ts`)
+/// Where the plugin runs: the TypeScript side calls the native plugin on `ios` and `android`, and on `desktop`
+/// answers that there are no ads (`guest-js/desktop.ts`)
 pub fn platform() -> &'static str {
   if cfg!(target_os = "ios") {
     "ios"

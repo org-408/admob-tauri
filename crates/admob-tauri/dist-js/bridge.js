@@ -18,10 +18,17 @@ export class AdmobTauriException extends Error {
         this.data = data;
     }
 }
-/** Where the page runs: `ios` and `android` call the native plugin; anywhere else uses the web stand-in, as Capacitor does */
+/**
+ * Where the page runs, in Capacitor's names: `ios` and `android` call the native plugin, anything else is `web`. That
+ * includes a PC, because upstream's code only knows these three; `isDesktop` tells a PC from a browser
+ */
 export function getPlatform() {
     const platform = globalThis.__ADMOB_TAURI__?.platform;
     return platform === 'ios' || platform === 'android' ? platform : 'web';
+}
+/** Whether the page runs in Tauri on a PC, where desktop.ts answers */
+export function isDesktop() {
+    return globalThis.__ADMOB_TAURI__?.platform === 'desktop';
 }
 /** What Tauri rejects with (the Rust side's `{ code, message, data }`, or a message) as the exception */
 export function toException(error) {

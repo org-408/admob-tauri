@@ -1,14 +1,16 @@
 // @capacitor-community/admob: src/index.ts
 //
 // Capacitor's registerPlugin becomes the plugin's Tauri commands, and its listeners (`addListener`) Tauri's plugin
-// listeners: the Swift and Kotlin plugins `trigger` an event where Capacitor's call `notifyListeners`. Off iOS and
-// Android (a PC's webview, a plain browser) the web stand-in of @capacitor-community/admob (web.ts) answers.
+// listeners: the Swift and Kotlin plugins `trigger` an event where Capacitor's call `notifyListeners`. On a
+// PC desktop.ts answers that there are no ads; in a plain browser the web stand-in of @capacitor-community/admob
+// (web.ts) answers.
 import { addPluginListener } from '@tauri-apps/api/core';
 
 import type { AdMobPlugin } from './definitions.js';
-import { getPlatform, invokeCommand } from './bridge.js';
+import { getPlatform, invokeCommand, isDesktop } from './bridge.js';
 import { COMMANDS } from './commands.js';
 import type { PluginListenerHandle } from './capacitor.js';
+import { AdMobDesktop } from './desktop.js';
 import type { NativeAdDefinitions } from './native-ads/native-ad-definitions.interface.js';
 import { configureNativeAdBridge } from './native-ads/native-ad-feed.js';
 import { AdMobWeb } from './web.js';
@@ -44,12 +46,16 @@ function createNativePlugin(): AdMobPlugin & NativeAdDefinitions {
 }
 
 let native: (AdMobPlugin & NativeAdDefinitions) | undefined;
+let desktop: (AdMobPlugin & NativeAdDefinitions) | undefined;
 let web: (AdMobPlugin & NativeAdDefinitions) | undefined;
 
-/** The native plugin on iOS and Android, the web stand-in anywhere else, as Capacitor's `registerPlugin` picks */
+/** The native plugin on iOS and Android, "no ads" on a PC, upstream's web stand-in in a browser */
 function implementation(): AdMobPlugin & NativeAdDefinitions {
   if (getPlatform() !== 'web') {
     return (native ??= createNativePlugin());
+  }
+  if (isDesktop()) {
+    return (desktop ??= new AdMobDesktop() as AdMobPlugin & NativeAdDefinitions);
   }
   return (web ??= new AdMobWeb() as AdMobPlugin & NativeAdDefinitions);
 }

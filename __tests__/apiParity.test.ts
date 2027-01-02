@@ -138,6 +138,61 @@ describe('admob-tauri has every event of @capacitor-community/admob', () => {
   });
 });
 
+// web.ts (upstream's web stand-in) answers as if ads worked; desktop.ts overrides it on a PC. A new upstream method is in
+// none of these lists, so its answer on a PC has to be decided: override it in desktop.ts, or inherit it if harmless.
+describe('the answers on a PC', () => {
+  const OVERRIDDEN = [
+    'requestConsentInfo',
+    'showConsentForm',
+    'prepareBanner',
+    'showBanner',
+    'prepareInterstitial',
+    'showInterstitial',
+    'prepareRewardVideoAd',
+    'showRewardVideoAd',
+    'prepareRewardInterstitialAd',
+    'showRewardInterstitialAd',
+    'loadAppOpen',
+    'showAppOpen',
+  ];
+  const INHERITED = [
+    'initialize',
+    'trackingAuthorizationStatus',
+    'requestTrackingAuthorization',
+    'showPrivacyOptionsForm',
+    'resetConsentInfo',
+    'setApplicationMuted',
+    'setApplicationVolume',
+    'getAdaptiveBannerSize', // rejects as unavailable
+    'getBannerSize', // 0 x 0
+    'resumeBanner',
+    'hideBanner',
+    'removeBanner',
+    'startNativeAdFeed', // rejects
+    'destroyNativeAdFeed',
+    'loadNativeAd', // rejects
+    'updateNativeAdPlacements',
+    'removeNativeAd',
+    'isAppOpenLoaded', // false
+  ];
+  /** Android-only and optional: upstream's web stand-in does not have them */
+  const ABSENT = ['captureNativeAdSnapshot', 'prepareNativeAdSnapshot'];
+
+  it('are decided for every method of @capacitor-community/admob', () => {
+    expect(sorted([...OVERRIDDEN, ...INHERITED, ...ABSENT])).toEqual(sorted(upstreamMethods()));
+  });
+
+  it('are overridden in desktop.ts or inherited from web.ts as listed', async () => {
+    const { AdMobDesktop } = await import('../crates/admob-tauri/guest-js/desktop');
+    const { AdMobWeb } = await import('../crates/admob-tauri/guest-js/web');
+    const methods = upstreamMethods();
+    const own = (type: { prototype: object }) =>
+      sorted(Object.getOwnPropertyNames(type.prototype).filter((name) => methods.includes(name)));
+    expect(own(AdMobDesktop)).toEqual(sorted(OVERRIDDEN));
+    expect(own(AdMobWeb)).toEqual(sorted([...OVERRIDDEN, ...INHERITED]));
+  });
+});
+
 describe('versions', () => {
   it('are the same in Cargo.toml and the package.json files', () => {
     const cargo = /^version = "([^"]+)"/m.exec(read('Cargo.toml'))![1];
